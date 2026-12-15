@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Arduino / ESP32 build artifacts
+firmware/**/build/
+*.bin
+*.elf
+*.map
+*.hex
+*.eep
+*.partitions.bin
+*.bootloader.bin
+*.ino.cpp
+.arduino/
+
+# macOS / OS metadata
+.DS_Store
+._*
+Thumbs.db
+
+# Logs, runtime sockets, and temporary screen snapshots
+*.log
+run/
+snap*.jpg
+screen*.jpg
+frame*.jpg
+*.tmp
+
+# Local environment and editor files
+.env
+.env.*
+.vscode/
+.idea/
