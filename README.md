@@ -44,24 +44,42 @@ Requires [`arduino-cli`](https://arduino.github.io/arduino-cli/) with the ESP32 
 
 ### 2. Connect & Power
 
-1. Connect the 3 SG90 wires (pin side facing you, USB-C ports at bottom): **Brown** → `GND` (bottom-left), **Red** → `5V` (bottom-right), **Orange** → `GPIO 14` (2nd from bottom-right, directly above `5V`).
+1. **Unplug both USB-C cables (`UART` and `OTG`) before wiring.** Connect the 3 SG90 wires (pin side facing you, USB-C ports at bottom): **Brown** → `GND` (bottom-left), **Red** → `5V` (bottom-right), **Orange** → `GPIO 14` (2nd from bottom-right, directly above `5V`).
 2. Plug **`UART`** (**Left USB-C port**) into your controller host (or a `5 V / 2 A+` wall brick for wireless `--ble` control).
 3. Plug **`OTG`** (**Right USB-C port**) into a USB-C port on the target laptop.
 
-### 3. Verify Hardware & HID
+### 3. Verify Hardware, Calibrate Off-Laptop & Check HID
+
+Define a bash/zsh-compatible `rig` function using `FINGER_ROBOT_DIR` so it works from any working directory:
 
 ```bash
-RIG="uv run --with pyserial python3 firmware/rigctl.py"
+export FINGER_ROBOT_DIR="$(pwd)"    # Run from the cloned repo, or set "/path/to/finger-robot"
+rig() {
+  uv run --with pyserial python3 "$FINGER_ROBOT_DIR/firmware/rigctl.py" "$@"
+}
+# For wireless --ble control from a wall brick, add --with bleak:
+# rig() { uv run --with pyserial --with bleak python3 "$FINGER_ROBOT_DIR/firmware/rigctl.py" "$@"; }
 
-$RIG status                         # Firmware, camera, servo defaults, BLE state
-$RIG hid status                     # Reports usb_ready=1 once target USB enumerates
-$RIG snap --out /tmp/screen.jpg     # Capture single screen frame
-$RIG rest                           # Verify servo homes cleanly to 550 us and detaches
+rig status                          # Firmware, camera, servo defaults, BLE state
+rig hid status                      # usb_ready=0 is expected while target is off; usb_ready=1 once enumerated
+rig snap --out /tmp/screen.jpg      # Capture single screen frame
 ```
 
-Use `--ble` (with `uv run --with pyserial --with bleak python3 firmware/rigctl.py --ble`; optional `--ble-name` / `FINGER_ROBOT_BLE_NAME` and `--ble-timeout`) when powering `UART` from a wall brick. Pass `--port <dev>` / `FINGER_ROBOT_PORT` or `--screen WxH` / `FINGER_ROBOT_SCREEN` as needed.
+Run your first servo calibration **off-laptop** (before mounting the presser over Touch ID / power) using small incremental steps:
+
+```bash
+rig rest                            # Home to 550 us and detach
+rig move 900                        # Small step; verify direction and clearance
+rig move 1400                       # Step further until stroke matches button travel
+rig rest                            # Return to 550 us home pose
+rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated pulse width
+```
+
+Pass `--ble` (with `--with bleak`, optional `--ble-name` / `FINGER_ROBOT_BLE_NAME`, and `--ble-timeout`), `--port <dev>` / `FINGER_ROBOT_PORT`, or `--screen WxH` / `FINGER_ROBOT_SCREEN` as needed.
 
 ## Installing the Agent Skill
+
+Run the global install commands from the root of the cloned `finger-robot` repo, then restart your agent and confirm `finger-robot` appears in its available skills list.
 
 ### Claude Code
 
@@ -79,7 +97,12 @@ ln -s "$(pwd)/skills/finger-robot" ~/.codex/skills/finger-robot
 
 ### Repo-Local (Any Agent)
 
-Point your agent to [`skills/finger-robot/SKILL.md`](skills/finger-robot/SKILL.md) or copy `skills/finger-robot/` into `.agents/skills/finger-robot/` inside your project.
+Copy `skills/finger-robot/` from the cloned `finger-robot` repo into a target project (NOT into `finger-robot` itself), then restart your agent and confirm `finger-robot` is listed:
+
+```bash
+mkdir -p /path/to/your-project/.claude/skills
+cp -R "$(pwd)/skills/finger-robot" /path/to/your-project/.claude/skills/finger-robot
+```
 
 ## Repo Layout
 

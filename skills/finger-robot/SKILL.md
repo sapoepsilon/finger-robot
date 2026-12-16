@@ -22,7 +22,7 @@ Single-MCU physical computer-use rig for laptops: captures live screen frames, p
 
 ## Wiring & Connection Table
 
-When viewing the **pin/header side** of the Freenove `FNK0085` with the **USB-C ports at the bottom** (mirrored from the front/shield-side pinout drawing):
+When viewing the **pin/header side** of the Freenove `FNK0085` with the **USB-C ports at the bottom** (mirrored from the front/shield-side pinout drawing). **Unplug both USB-C cables (`UART` and `OTG`) before wiring:**
 
 | Connection | From | To (`FNK0085` Label / Position) | Notes |
 |---|---|---|---|
@@ -46,17 +46,29 @@ When viewing the **pin/header side** of the Freenove `FNK0085` with the **USB-C 
 # ./firmware/flash.sh --compile-only
 # ./firmware/flash.sh --port /dev/cu.usbmodem<ID> --no-ble
 
-# 2. Optional environment overrides (rigctl.py auto-detects serial port, else BLE)
+# 2. Define a bash/zsh-compatible rig() wrapper using an absolute path so it works from any directory
+export FINGER_ROBOT_DIR="/path/to/finger-robot"   # Or "$(pwd)" when inside the cloned repo
+rig() {
+  uv run --with pyserial python3 "$FINGER_ROBOT_DIR/firmware/rigctl.py" "$@"
+}
+# For wireless --ble fallback, add --with bleak:
+# rig() { uv run --with pyserial --with bleak python3 "$FINGER_ROBOT_DIR/firmware/rigctl.py" "$@"; }
+
+# 3. Optional environment overrides (rigctl.py auto-detects serial port, else BLE)
 export FINGER_ROBOT_PORT="/dev/cu.usbmodem<ID>"   # Linux: /dev/ttyACM0 or /dev/ttyUSB0
 export FINGER_ROBOT_SCREEN="1512x982"          # Target logical screen WxH for pixel coords
 
-# 3. Verify board, camera, and target HID readiness
-RIG="uv run --with pyserial python3 firmware/rigctl.py"
-# For --ble fallback: RIG="uv run --with pyserial --with bleak python3 firmware/rigctl.py --ble"
+# 4. Verify board, camera, and target HID readiness
+rig status
+rig hid status                      # usb_ready=0 is expected when target laptop is powered off
+rig snap --out /tmp/screen.jpg
 
-$RIG status
-$RIG hid status
-$RIG snap --out /tmp/screen.jpg
+# 5. Safe off-laptop servo calibration BEFORE mounting on the laptop or running a full press
+rig rest                            # Home to 550 us and detach
+rig move 900                        # Small incremental step; check motion & clearance
+rig move 1400                       # Step further until stroke matches button travel
+rig rest                            # Return to 550 us home pose
+rig press --ms 300 --us <calibrated> # Short off-laptop test press at your calibrated pulse width
 ```
 
 ## Command Reference (`firmware/rigctl.py`)
@@ -121,44 +133,49 @@ $RIG snap --out /tmp/screen.jpg
 ## Autonomous macOS Startup Options / 1TR Recovery Workflow
 
 Key mechanics before starting:
-- **`usb_ready=1` readiness:** Poll `$RIG hid status` until `usb_ready=1` before sending input; target USB HID is offline while powered down and during pre-xHCI early boot stages.
+- **`usb_ready=1` readiness:** Poll `rig hid status` until `usb_ready=1` before sending input; `usb_ready=0` is expected while powered down and during pre-xHCI early boot stages.
 - **Normalized coordinates (`0.0..1.0`):** `hid move` / `hid click` treat values `<= 1.0` as normalized screen coordinates (`0.0, 0.0` top-left to `1.0, 1.0` bottom-right), independent of Startup Options or Recovery scaling.
-- **Snap-after-every-step loop:** Run `$RIG snap --out /tmp/screen.jpg` after every press, key, or click and inspect the frame before sending the next command.
+- **Snap-after-every-step loop:** Run `rig snap --out /tmp/screen.jpg` after every press, key, or click and inspect the frame before sending the next command.
 
 ### Step-by-Step Runbook
 
 1. **Pass Safety Gate 1 and trigger Startup Options:**
    ```bash
-   $RIG snap --out /tmp/screen.jpg     # Confirm dark screen; also confirm SSH/ping fails
-   $RIG press --ms 10500 --yes         # Cold hold (~10.5 s) -> ramps back to 550 us
+   rig snap --out /tmp/screen.jpg      # Confirm dark screen; also confirm SSH/ping fails
+   rig press --ms 10500 --yes          # Cold hold (~10.5 s) -> ramps back to 550 us
+   sleep 5                             # Wait for Startup Options to render before snapping
    ```
 2. **Inspect Startup Options and confirm USB HID:**
    ```bash
-   sleep 5
-   $RIG exposure --aec 600 --gain 4    # Optional: boosts legibility on dark boot screens
-   $RIG snap --out /tmp/screen.jpg     # Verify boot picker icons are visible
-   $RIG hid status                     # Must report usb_ready=1
+   rig exposure --aec 600 --gain 4     # Optional: boosts legibility on dark boot screens
+   rig snap --out /tmp/screen.jpg      # Verify boot picker icons are visible
+   rig hid status                      # Must report usb_ready=1 before sending input
    ```
-3. **Select target OS volume or `Options`:**
+3. **Highlight target OS volume or `Options`, verify, then confirm:**
    ```bash
-   $RIG hid key right                  # Or hid click left <x> <y> from snap
-   $RIG hid key enter
-   $RIG snap --out /tmp/screen.jpg     # Verify Recovery / OS boot or confirmation prompt
+   rig hid key right                   # Or rig hid click left <x> <y> from snap
+   rig snap --out /tmp/screen.jpg      # Verify desired volume or Options is highlighted
+   rig hid key enter                   # Activate highlighted item
+   rig snap --out /tmp/screen.jpg      # Verify Recovery / OS boot or confirmation prompt
    ```
-   - *Note:* If a 1TR reinstall/confirmation prompt appears (`[Startup Disk...] [macOS Recovery]`), verify selection with `snap`, then press `enter` or click **macOS Recovery**.
+   - *Note:* If a 1TR reinstall/confirmation prompt appears (`[Startup Disk...] [macOS Recovery]`), verify selection with `rig snap --out /tmp/screen.jpg`, then send `rig hid key enter` or click **macOS Recovery** and `snap` again.
 4. **Authenticate 1TR Recovery (`<TARGET_USER>` / `<TARGET_PASS>`):**
    ```bash
    # On the user-picker screen (enter alone may not advance):
-   $RIG hid click left 0.48 0.44       # Click <TARGET_USER> card (verify coords via snap)
-   $RIG hid click left 0.53 0.68       # Click Next button
-   $RIG snap --out /tmp/screen.jpg     # Confirm password prompt is focused
-   $RIG hid type "<TARGET_PASS>" && $RIG hid key enter
+   rig hid click left 0.48 0.44        # 1) Click <TARGET_USER> card (verify coords via snap)
+   rig snap --out /tmp/screen.jpg      # 2) Confirm <TARGET_USER> is selected
+   rig hid click left 0.53 0.68        # 3) Click Next button (verify coords via snap)
+   rig snap --out /tmp/screen.jpg      # 4) Confirm password prompt is visible and focused
+   rig hid type "<TARGET_PASS>"        # 5) Type password without pressing enter yet
+   rig snap --out /tmp/screen.jpg      # 6) Confirm password characters were entered
+   rig hid key enter                   # 7) Submit password
+   rig snap --out /tmp/screen.jpg      # 8) Verify Recovery desktop / Utilities / Terminal
    ```
 5. **Drive Recovery / Terminal / OS Setup:**
-   - Check `$RIG snap --out /tmp/screen.jpg` after each action.
-   - In macOS Recovery Terminal, run `$RIG hid key cmd+plus` several times to enlarge font size for reliable visual reading.
-   - If macOS shows **Keyboard Setup Assistant** on first HID attach, verify with `snap` and close with `$RIG hid key esc` or `$RIG hid click`.
-   - Finish with `$RIG hid release` and `$RIG rest`.
+   - Check `rig snap --out /tmp/screen.jpg` after each action.
+   - In macOS Recovery Terminal, run `rig hid key cmd+plus` several times to enlarge font size for reliable visual reading.
+   - If macOS shows **Keyboard Setup Assistant** on first HID attach, verify with `snap` and close with `rig hid key esc` or `rig hid click`.
+   - Finish with `rig hid release` and `rig rest`.
 
 ## Calibration & Troubleshooting Matrix
 
