@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Finger Robot V4.1b — Interactive 3D Hardware &amp; Usage Guide</title>
-  <meta name="description" content="Shareable interactive 3D hardware, wiring, firmware, and CLI guide for the single-MCU Freenove ESP32-S3 Finger Robot (V4/V4.1b)." />
+  <title>Finger Robot V4.1b: 3D hardware and CLI guide</title>
+  <meta name="description" content="Hardware, wiring, firmware, and CLI guide for the Freenove ESP32-S3 Finger Robot (V4/V4.1b)." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ccircle cx='11' cy='16' r='5' fill='%230891b2'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%23d97706'/%3E%3C/svg%3E" />
   <script type="importmap">
     {
@@ -1311,11 +1311,11 @@
         <span class="rev-pill">V4.1b</span>
       </div>
       <nav class="nav-links" aria-label="Guide sections">
-        <a href="#explorer">3D Explorer</a>
+        <a href="#explorer">3D explorer</a>
         <a href="#wiring">Wiring</a>
-        <a href="#quickstart">Quick Start</a>
-        <a href="#commands">CLI Reference</a>
-        <a href="#agent-skill">Agent Skill</a>
+        <a href="#quickstart">Quick start</a>
+        <a href="#commands">CLI reference</a>
+        <a href="#agent-skill">Agent skill</a>
         <a href="#troubleshooting">Troubleshooting</a>
       </nav>
       <a class="nav-ext" href="https://github.com/sapoepsilon/finger-robot" target="_blank" rel="noopener">GitHub</a>
@@ -1325,36 +1325,36 @@
   <main id="main-content" class="container" tabindex="-1">
     <div class="hero">
       <div class="hero-title-wrap">
-        <div class="eyebrow">Hardware &amp; Operator Datasheet · Freenove ESP32-S3-WROOM CAM (FNK0085)</div>
-        <h1>Single-MCU Physical Computer-Use Rig</h1>
-        <p class="hero-sub">One ESP32-S3 board is a screen camera, a Touch ID / power-button presser, and a USB keyboard and mouse for the target. Drive it over USB-UART or BLE; nothing is installed on the target.</p>
+        <div class="eyebrow">FNK0085 · V4.1b</div>
+        <h1>Freenove ESP32-S3 finger robot</h1>
+        <p class="hero-sub">One ESP32-S3 board gives you a screen camera, Touch ID presser, and USB keyboard/mouse over UART or BLE. Nothing runs on the target Mac.</p>
       </div>
     </div>
 
     <div class="cap-strip">
       <div class="cap-card">
-        <div class="cap-k">Screen Vision</div>
+        <div class="cap-k">Screen vision</div>
         <div class="cap-v">GC0308 (640×480) / OV2640</div>
       </div>
       <div class="cap-card">
-        <div class="cap-k">Power Presser</div>
-        <div class="cap-v">SG90 on GPIO 14 · MCPWM 50 Hz</div>
+        <div class="cap-k">Power presser</div>
+        <div class="cap-v">SG90 on GPIO 14 (50 Hz)</div>
       </div>
       <div class="cap-card">
-        <div class="cap-k">Target USB-OTG HID</div>
-        <div class="cap-v">KB + Abs Mouse + Media (GPIO 19/20)</div>
+        <div class="cap-k">Target USB-OTG</div>
+        <div class="cap-v">HID KB, abs mouse, media (GPIO 19/20)</div>
       </div>
       <div class="cap-card">
-        <div class="cap-k">Host Control</div>
-        <div class="cap-v">USB-UART 115200 / BLE NUS</div>
+        <div class="cap-k">Host link</div>
+        <div class="cap-v">USB-UART 115200 or BLE</div>
       </div>
     </div>
 
     <!-- SECTION 1: INTERACTIVE 3D HARDWARE & WIRING EXPLORER -->
     <section id="explorer" class="first-section">
       <div class="sec-head">
-        <h2><span class="sec-num">01</span> Interactive 3D Hardware &amp; Wiring Explorer</h2>
-        <span class="sec-note">1:1 Freenove FNK0085 + V4.1b Presser &amp; Camera Mount · Drag to orbit, click pins to inspect</span>
+        <h2><span class="sec-num">01</span> 3D hardware &amp; wiring</h2>
+        <span class="sec-note">1:1 FNK0085 + V4.1b mount. Drag to orbit or click pins.</span>
       </div>
 
       <div class="explorer-shell">
@@ -1362,9 +1362,9 @@
           <div class="preset-group" role="group" aria-label="Camera views">
             <span class="toolbar-label">View</span>
             <button type="button" class="btn active" data-preset="overview" aria-pressed="true">Overview</button>
-            <button type="button" class="btn" data-preset="board" aria-pressed="false">Board &amp; Wiring</button>
+            <button type="button" class="btn" data-preset="board" aria-pressed="false">Board &amp; wiring</button>
             <button type="button" class="btn" data-preset="servo" aria-pressed="false">SG90 &amp; Touch ID</button>
-            <button type="button" class="btn" data-preset="sightline" aria-pressed="false">Camera Sightline</button>
+            <button type="button" class="btn" data-preset="sightline" aria-pressed="false">Camera sightline</button>
           </div>
 
           <div class="servo-controls">
@@ -1390,13 +1390,12 @@
 
           <div class="hud-tooltip" id="hud-tooltip">
             <div>
-              <strong id="tooltip-title">FNK0085 + V4.1b Assembly</strong>
-              <span id="tooltip-detail">Click any pin label or switch to Board &amp; Wiring to inspect 5V, GND &amp; GPIO 14.</span>
+              <strong id="tooltip-title">FNK0085 + V4.1b rig</strong><span id="tooltip-detail">: Click any pin or switch to Board &amp; wiring for 5V, GND, and GPIO 14.</span>
             </div>
-            <span class="hud-tooltip-hint">Drag to orbit · Scroll / pinch to zoom</span>
+            <span class="hud-tooltip-hint">Drag to orbit · Scroll or pinch to zoom</span>
           </div>
 
-          <div class="loading-overlay" id="loading-overlay">Decoding 3D scene…</div>
+          <div class="loading-overlay" id="loading-overlay">Loading 3D scene...</div>
         </div>
 
         <div class="layer-bar">
@@ -1404,13 +1403,13 @@
             <span class="toolbar-label">Layers</span>
             <button type="button" class="chip on" data-layer="macbook" aria-pressed="true">MacBook</button>
             <button type="button" class="chip on" data-layer="presser" aria-pressed="true">Presser</button>
-            <button type="button" class="chip on" data-layer="camera_mount" aria-pressed="true">Camera Mount</button>
+            <button type="button" class="chip on" data-layer="camera_mount" aria-pressed="true">Camera mount</button>
             <button type="button" class="chip on" data-layer="freenove" aria-pressed="true">Freenove PCB</button>
-            <button type="button" class="chip on" data-layer="sg90" aria-pressed="true">SG90 Servo</button>
+            <button type="button" class="chip on" data-layer="sg90" aria-pressed="true">SG90 servo</button>
             <button type="button" class="chip on" data-layer="wiring" aria-pressed="true">Wiring &amp; USB</button>
             <button type="button" class="chip on" data-layer="labels" aria-pressed="true">Labels</button>
           </div>
-          <span class="drag-hint">Baseline fit: X = 0 · Y = +3 ticks (3.6 mm) · PETG leaf_shoe</span>
+          <span class="drag-hint">Baseline fit: X = 0, Y = +3 ticks (3.6 mm), PETG leaf_shoe.</span>
         </div>
       </div>
     </section>
@@ -1418,16 +1417,16 @@
     <!-- SECTION 2: WIRING & DUAL-USB POWER DIAGRAMS -->
     <section id="wiring">
       <div class="sec-head">
-        <h2><span class="sec-num">02</span> Wiring &amp; Dual-USB Power Diagrams</h2>
-        <span class="sec-note">Pin-side orientation matching V4.1b holder (USB-C ports at bottom)</span>
+        <h2><span class="sec-num">02</span> Wiring &amp; power</h2>
+        <span class="sec-note">Pins face you; USB-C ports are at the bottom.</span>
       </div>
 
       <div class="grid-2">
         <!-- SVG 1: Freenove FNK0085 Header & SG90 Servo Wiring -->
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title">Freenove FNK0085 Pin-Side Header &amp; SG90 Wiring</h3>
-            <span class="badge badge-red">5V Only · Never 3V3</span>
+            <h3 class="card-title">FNK0085 pins &amp; SG90 wiring</h3>
+            <span class="badge badge-red">5V only, never 3V3</span>
           </div>
           <div class="svg-frame">
             <svg viewBox="0 0 580 412" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Freenove FNK0085 2x20 pin-side header and SG90 servo wiring diagram">
@@ -1440,14 +1439,14 @@
               <rect width="580" height="412" fill="url(#pcb-grid)" opacity="0.5"/>
 
               <!-- Orientation subtitle -->
-              <text x="290" y="21" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#475569">PIN / HEADER SIDE FACING YOU · USB-C PORTS AT BOTTOM</text>
+              <text x="290" y="21" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#475569">PINS FACING YOU · USB-C AT BOTTOM</text>
 
               <!-- Freenove PCB Body -->
               <rect x="108" y="34" width="186" height="316" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
               <!-- Camera/Rear outline hint -->
               <rect x="155" y="46" width="92" height="44" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
               <text x="201" y="64" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#cbd5e1">ESP32-S3R8</text>
-              <text x="201" y="79" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#94a3b8">FNK0085 (Rear)</text>
+              <text x="201" y="79" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#94a3b8">FNK0085 (rear)</text>
 
               <!-- SD slot / CSI hint -->
               <rect x="167" y="102" width="68" height="54" rx="4" fill="#334155" stroke="#475569"/>
@@ -1458,11 +1457,11 @@
               <rect x="266" y="64" width="20" height="260" rx="3" fill="#0f172a" stroke="#475569"/>
 
               <!-- Rail labels -->
-              <text x="12" y="61" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#475569">GPIO 43…19</text>
-              <text x="12" y="75" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5b6b80">(Left row)</text>
+              <text x="12" y="61" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#475569">GPIO 43..19</text>
+              <text x="12" y="75" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5b6b80">(left row)</text>
 
-              <text x="302" y="61" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#475569">3V3…GPIO 14</text>
-              <text x="302" y="75" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5b6b80">(Right row)</text>
+              <text x="302" y="61" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#475569">3V3..GPIO 14</text>
+              <text x="302" y="75" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5b6b80">(right row)</text>
 
               <!-- 20 pins per side -->
               <g fill="#cbd5e1">
@@ -1529,7 +1528,7 @@
               <rect x="458" y="144" width="98" height="44" rx="5" fill="#2563eb"/>
               <circle cx="480" cy="166" r="10" fill="#f8fafc" stroke="#1e40af" stroke-width="1.5"/>
               <rect x="476" y="162" width="28" height="8" rx="4" fill="#f8fafc"/>
-              <text x="507" y="206" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">SG90 9g Servo</text>
+              <text x="507" y="206" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">SG90 9g servo</text>
               <text x="507" y="222" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1e40af">MCPWM 50 Hz</text>
               <text x="507" y="237" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#1e40af">550–2450 µs</text>
 
@@ -1550,8 +1549,8 @@
               <!-- Dashed Optional 470 uF Cap across 5V & GND -->
               <rect x="448" y="294" width="124" height="68" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3"/>
               <text x="510" y="313" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#334155">Optional</text>
-              <text x="510" y="328" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#0f172a">470 µF Cap</text>
-              <text x="510" y="346" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#475569">+ to 5V / − to GND</text>
+              <text x="510" y="328" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#0f172a">470 µF cap</text>
+              <text x="510" y="346" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#475569">+ to 5V, - to GND</text>
               <path d="M 430 313 L 448 313" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
               <path d="M 439 346 L 448 346" fill="none" stroke="#7c3f1d" stroke-width="1.8" stroke-dasharray="4 3"/>
               <circle cx="430" cy="313" r="3.2" fill="#dc2626"/>
@@ -1559,50 +1558,49 @@
             </svg>
           </div>
           <div class="callout-danger">
-            <span aria-hidden="true">⚠</span>
-            <span>Never power the SG90 servo from <code>3V3</code>. Connect Red to <code>5V</code> (bottom-right), Orange to <code>GPIO 14</code> (above <code>5V</code>), and Brown to <code>GND</code> (bottom-left).</span>
+            <span><strong>Warning:</strong> Never wire the SG90 to <code>3V3</code>. Use <code>5V</code> (bottom-right) for Red, <code>GPIO 14</code> (above <code>5V</code>) for Orange, and <code>GND</code> (bottom-left) for Brown.</span>
           </div>
 
           <div class="table-wrap pin-quick-wrap">
             <table role="table" aria-label="Pin and USB-C port quick reference">
               <thead role="rowgroup">
                 <tr role="row">
-                  <th role="columnheader">Wire / Cable</th>
-                  <th role="columnheader">FNK0085 Pin / Port</th>
-                  <th role="columnheader">Position (Pins Facing You)</th>
-                  <th role="columnheader">Signal / Role</th>
+                  <th role="columnheader">Wire / cable</th>
+                  <th role="columnheader">Pin / port</th>
+                  <th role="columnheader">Position (pins facing you)</th>
+                  <th role="columnheader">Role</th>
                 </tr>
               </thead>
               <tbody role="rowgroup">
                 <tr role="row">
-                  <td role="cell" data-label="Wire / Cable"><strong>SG90 Brown</strong></td>
-                  <td role="cell" data-label="FNK0085 Pin / Port"><code>GND</code></td>
-                  <td role="cell" data-label="Position">Bottom-left pin (left row)</td>
-                  <td role="cell" data-label="Signal / Role">Common ground</td>
+                  <td role="cell" data-label="Wire / cable"><strong>SG90 Brown</strong></td>
+                  <td role="cell" data-label="Pin / port"><code>GND</code></td>
+                  <td role="cell" data-label="Position">Bottom-left (left row)</td>
+                  <td role="cell" data-label="Role">Ground</td>
                 </tr>
                 <tr role="row">
-                  <td role="cell" data-label="Wire / Cable"><strong>SG90 Red</strong></td>
-                  <td role="cell" data-label="FNK0085 Pin / Port"><code>5V</code></td>
-                  <td role="cell" data-label="Position">Bottom-right pin (right row; never <code>3V3</code>)</td>
-                  <td role="cell" data-label="Signal / Role">5 V servo power</td>
+                  <td role="cell" data-label="Wire / cable"><strong>SG90 Red</strong></td>
+                  <td role="cell" data-label="Pin / port"><code>5V</code></td>
+                  <td role="cell" data-label="Position">Bottom-right (right row; never <code>3V3</code>)</td>
+                  <td role="cell" data-label="Role">5 V power</td>
                 </tr>
                 <tr role="row">
-                  <td role="cell" data-label="Wire / Cable"><strong>SG90 Orange</strong></td>
-                  <td role="cell" data-label="FNK0085 Pin / Port"><code>GPIO 14</code></td>
-                  <td role="cell" data-label="Position">Right row, 1 pin above <code>5V</code></td>
-                  <td role="cell" data-label="Signal / Role">MCPWM 50 Hz (<code>550–2450 µs</code>)</td>
+                  <td role="cell" data-label="Wire / cable"><strong>SG90 Orange</strong></td>
+                  <td role="cell" data-label="Pin / port"><code>GPIO 14</code></td>
+                  <td role="cell" data-label="Position">Right row, 1 above <code>5V</code></td>
+                  <td role="cell" data-label="Role">50 Hz PWM (<code>550–2450 µs</code>)</td>
                 </tr>
                 <tr role="row">
-                  <td role="cell" data-label="Wire / Cable"><strong>Controller USB-C</strong></td>
-                  <td role="cell" data-label="FNK0085 Pin / Port"><code>UART</code></td>
-                  <td role="cell" data-label="Position">Left USB-C port (WCH CH343)</td>
-                  <td role="cell" data-label="Signal / Role"><code>115200</code> serial + continuous 5 V</td>
+                  <td role="cell" data-label="Wire / cable"><strong>Host USB-C</strong></td>
+                  <td role="cell" data-label="Pin / port"><code>UART</code></td>
+                  <td role="cell" data-label="Position">Left port (CH343)</td>
+                  <td role="cell" data-label="Role"><code>115200</code> serial + 5 V</td>
                 </tr>
                 <tr role="row">
-                  <td role="cell" data-label="Wire / Cable"><strong>Target USB-C</strong></td>
-                  <td role="cell" data-label="FNK0085 Pin / Port"><code>OTG</code></td>
-                  <td role="cell" data-label="Position">Right USB-C port (<code>GPIO 19/20</code>)</td>
-                  <td role="cell" data-label="Signal / Role">TinyUSB HID (KB + Abs Mouse + Media)</td>
+                  <td role="cell" data-label="Wire / cable"><strong>Target USB-C</strong></td>
+                  <td role="cell" data-label="Pin / port"><code>OTG</code></td>
+                  <td role="cell" data-label="Position">Right port (<code>GPIO 19/20</code>)</td>
+                  <td role="cell" data-label="Role">HID KB, abs mouse, media</td>
                 </tr>
               </tbody>
             </table>
@@ -1612,18 +1610,18 @@
         <!-- SVG 2: Single-MCU 4-in-1 Dual USB-C Topology -->
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title">Single-MCU 4-in-1 Dual USB-C Topology</h3>
-            <span class="badge badge-teal">UART Control + OTG HID</span>
+            <h3 class="card-title">Dual USB-C layout</h3>
+            <span class="badge badge-teal">UART control + OTG HID</span>
           </div>
           <div class="svg-frame">
-            <svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual USB-C topology: UART controller/power and OTG native USB HID to target MacBook">
+            <svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual USB-C layout: UART controller and power, plus OTG USB HID to target MacBook">
               <rect width="560" height="400" fill="#fbfcfd" rx="8"/>
 
-              <text x="280" y="21" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#475569">CONTINUOUS 5V CONTROL BUS vs. TARGET HID DATA BUS</text>
+              <text x="280" y="21" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#475569">CONTINUOUS 5V UART BUS vs. TARGET HID BUS</text>
 
               <!-- Left: Option A (Controller Host) -->
               <rect x="14" y="46" width="160" height="106" rx="8" fill="#ecfeff" stroke="#0e7490" stroke-width="1.8"/>
-              <text x="94" y="69" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0e7490">Controller Host</text>
+              <text x="94" y="69" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0e7490">Controller host</text>
               <text x="94" y="85" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#155e75">Mac / Linux running</text>
               <text x="94" y="101" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#0f172a">rigctl.py</text>
               <rect x="28" y="114" width="132" height="24" rx="4" fill="#ffffff" stroke="#a5f3fc"/>
@@ -1635,11 +1633,11 @@
 
               <!-- Left: Option B (Wall Brick + BLE) -->
               <rect x="14" y="186" width="160" height="106" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3"/>
-              <text x="94" y="209" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">5V / 2A+ Wall Brick</text>
-              <text x="94" y="225" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">Dedicated USB-A→C</text>
+              <text x="94" y="209" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">5V / 2A+ wall brick</text>
+              <text x="94" y="225" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">USB-A to C cable</text>
               <text x="94" y="241" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#0369a1">rigctl.py --ble</text>
               <rect x="28" y="254" width="132" height="24" rx="4" fill="#eff6ff" stroke="#bfdbfe"/>
-              <text x="94" y="270" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="600" fill="#1d4ed8">BLE NUS + 5V Power</text>
+              <text x="94" y="270" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="600" fill="#1d4ed8">BLE NUS + 5V power</text>
 
               <!-- Teal Cable Path into Freenove UART -->
               <path d="M 174 100 L 198 100 L 198 148 L 214 148" fill="none" stroke="#0e7490" stroke-width="3.5"/>
@@ -1652,15 +1650,15 @@
 
               <!-- 4 functions inside MCU -->
               <rect x="224" y="109" width="138" height="36" rx="5" fill="#164e63" stroke="#0e7490"/>
-              <text x="293" y="124" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#ecfeff">1. UART / BLE Link</text>
+              <text x="293" y="124" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#ecfeff">1. UART / BLE link</text>
               <text x="293" y="139" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#a5f3fc">CH343 GPIO 43/44</text>
 
               <rect x="224" y="152" width="138" height="36" rx="5" fill="#1e293b" stroke="#64748b"/>
-              <text x="293" y="167" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#f8fafc">2. CSI Camera</text>
+              <text x="293" y="167" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#f8fafc">2. CSI camera</text>
               <text x="293" y="182" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#cbd5e1">GC0308 / OV2640</text>
 
               <rect x="224" y="195" width="138" height="36" rx="5" fill="#1e3a8a" stroke="#3b82f6"/>
-              <text x="293" y="210" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#eff6ff">3. MCPWM Servo</text>
+              <text x="293" y="210" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#eff6ff">3. MCPWM servo</text>
               <text x="293" y="225" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#bfdbfe">GPIO 14 · SG90</text>
 
               <rect x="224" y="238" width="138" height="42" rx="5" fill="#78350f" stroke="#d97706"/>
@@ -1681,30 +1679,29 @@
               <!-- Right: Target MacBook -->
               <rect x="405" y="58" width="142" height="236" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
               <text x="476" y="80" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#92400e">Target MacBook</text>
-              <text x="476" y="96" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#b45309">TB4 / USB-C Port</text>
+              <text x="476" y="96" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#b45309">TB4 / USB-C port</text>
 
               <rect x="414" y="110" width="124" height="62" rx="5" fill="#ffffff" stroke="#fde68a"/>
               <text x="476" y="128" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Pure TinyUSB HID</text>
-              <text x="476" y="145" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#475569">• Boot Keyboard</text>
-              <text x="476" y="160" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#475569">• 16-bit Abs Mouse</text>
+              <text x="476" y="145" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#475569">Boot keyboard</text>
+              <text x="476" y="160" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#475569">16-bit abs mouse</text>
 
               <rect x="414" y="180" width="124" height="46" rx="5" fill="#ffffff" stroke="#fde68a"/>
               <text x="476" y="198" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">No CDC / No MSC</text>
-              <text x="476" y="214" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#475569">+ Media Keys</text>
+              <text x="476" y="214" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#475569">+ Media keys</text>
 
               <rect x="414" y="234" width="124" height="46" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
-              <text x="476" y="252" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#78350f">Works Pre-Boot:</text>
+              <text x="476" y="252" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#78350f">Works pre-boot:</text>
               <text x="476" y="269" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#78350f">1TR·FileVault·BIOS</text>
 
               <!-- Bottom Summary Strip -->
               <rect x="14" y="340" width="533" height="46" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
-              <text x="280" y="359" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#0f172a">Why Two Cables? Target USB-C drops to 0 V when powered off or rebooting.</text>
-              <text x="280" y="375" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#475569">Keep UART continuously powered for camera + servo; check OTG VBUS isolation if both hosts are live.</text>
+              <text x="280" y="359" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#0f172a">Why two cables? Target USB-C drops to 0 V when off or rebooting.</text>
+              <text x="280" y="375" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#475569">Keep UART powered for camera and servo, and check OTG VBUS isolation with two live hosts.</text>
             </svg>
           </div>
           <div class="callout-danger callout-amber">
-            <span aria-hidden="true">⚡</span>
-            <span>Check <code>FNK0085</code> VBUS isolation before combining two live hosts — insert a VBUS-blocking USB-C adapter on <code>OTG</code> if backfeed occurs.</span>
+            <span><strong>VBUS warning:</strong> Check <code>FNK0085</code> VBUS isolation with two live hosts; put a VBUS-blocking adapter on <code>OTG</code> if power feeds back.</span>
           </div>
         </div>
       </div>
@@ -1712,16 +1709,16 @@
       <!-- Pinout & Power Safety Structured Callout -->
       <div class="callout">
         <div class="callout-item">
-          <strong>1. Keep UART Continuously Powered</strong>
-          <p>Target laptop USB-C ports supply <code>0 V</code> when shut down and drop power briefly during reboots. Always feed <code>5 V</code> into the left <code>UART</code> port.</p>
+          <strong>1. Keep UART powered</strong>
+          <p>Target USB-C drops to <code>0 V</code> when off or rebooting, so feed <code>5 V</code> into the left <code>UART</code> port.</p>
         </div>
         <div class="callout-item">
-          <strong>2. VBUS Isolation Check</strong>
-          <p>Probe with a multimeter or check your <code>FNK0085</code> revision schematic for backfeed diodes between <code>UART</code> VBUS and <code>OTG</code> VBUS. Use a data-only (VBUS-blocking) adapter on <code>OTG</code> if host USB warnings appear.</p>
+          <strong>2. Check VBUS isolation</strong>
+          <p>Check your <code>FNK0085</code> schematic or probe between <code>UART</code> and <code>OTG</code> VBUS; add a data-only <code>OTG</code> adapter if a host warns.</p>
         </div>
         <div class="callout-item">
-          <strong>3. Wall Brick + BLE + 470 µF Fallback</strong>
-          <p>If a host USB port sags during SG90 inrush, power <code>UART</code> from a <code>5 V / 2 A+</code> wall brick (optionally add a <code>470 µF</code> cap across <code>5V</code>/<code>GND</code>) and pass <code>--ble</code>.</p>
+          <strong>3. Wall brick + BLE fallback</strong>
+          <p>If a host port browns out, power <code>UART</code> from a <code>5 V / 2 A+</code> brick, pass <code>--ble</code>, and optionally bridge <code>5V</code>/<code>GND</code> with <code>470 µF</code>.</p>
         </div>
       </div>
     </section>
@@ -1729,19 +1726,19 @@
     <!-- SECTION 3: QUICK START (3 STEPS) -->
     <section id="quickstart">
       <div class="sec-head">
-        <h2><span class="sec-num">03</span> Quick Start (3 Steps)</h2>
-        <span class="sec-note">Prerequisites, wiring, unified firmware flash, and calibrated verification</span>
+        <h2><span class="sec-num">03</span> Quick start</h2>
+        <span class="sec-note">Parts, wiring, flash, and calibration.</span>
       </div>
 
       <div class="card before-start" aria-label="Before you start prerequisites">
         <div class="card-head">
-          <h3 class="card-title">Before You Start</h3>
-          <span class="badge badge-teal">Prerequisites &amp; Parts</span>
+          <h3 class="card-title">Before you start</h3>
+          <span class="badge badge-teal">Parts &amp; tools</span>
         </div>
         <div class="before-grid">
           <div class="before-col">
-            <strong class="before-label">1. Software &amp; Repo Clone</strong>
-            <p>Install <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener"><code>uv</code></a> and <a href="https://arduino.github.io/arduino-cli/" target="_blank" rel="noopener"><code>arduino-cli</code></a> with the <code>esp32:esp32</code> core (<code class="code-wrap">arduino-cli core install esp32:esp32</code>), then clone:</p>
+            <strong class="before-label">1. Tools and repo</strong>
+            <p>Install <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener"><code>uv</code></a> and <a href="https://arduino.github.io/arduino-cli/" target="_blank" rel="noopener"><code>arduino-cli</code></a> with <code>esp32:esp32</code> (<code class="code-wrap">arduino-cli core install esp32:esp32</code>), then clone:</p>
             <div class="code-box code-stack">
               <pre>git clone https://github.com/sapoepsilon/finger-robot.git &amp;&amp;
 cd finger-robot</pre>
@@ -1749,17 +1746,16 @@ cd finger-robot</pre>
             </div>
           </div>
           <div class="before-col">
-            <strong class="before-label">2. Hardware &amp; Printed STLs</strong>
-            <p>Freenove ESP32-S3-WROOM CAM (<code>FNK0085</code>), SG90 9 g servo, and two <strong>data-capable</strong> USB-C cables (or one data cable + <code class="code-wrap">5 V / 2 A+</code> wall brick for <code>--ble</code>).</p>
-            <p>Print the 8 parts in <a href="https://github.com/sapoepsilon/finger-robot/tree/main/hardware/v4.1b/stls" target="_blank" rel="noopener"><code>hardware/v4.1b/stls/</code></a>: structural parts in <strong>PLA</strong> and <code>leaf_shoe.stl</code> in <strong>PETG</strong>.</p>
+            <strong class="before-label">2. Hardware and STLs</strong>
+            <p>Parts: <code>FNK0085</code> board, SG90 9 g servo, and two <strong>data</strong> USB-C cables (or one data cable plus a <code class="code-wrap">5 V / 2 A+</code> brick for <code>--ble</code>).</p>
+            <p>Print the 8 STLs in <a href="https://github.com/sapoepsilon/finger-robot/tree/main/hardware/v4.1b/stls" target="_blank" rel="noopener"><code>hardware/v4.1b/stls/</code></a>: <strong>PLA</strong> for the frame, <strong>PETG</strong> for <code>leaf_shoe.stl</code>.</p>
           </div>
           <div class="before-col before-col-full">
-            <strong class="before-label">3. Wiring Safety First</strong>
+            <strong class="before-label">3. Unplug before wiring</strong>
             <div class="callout-danger callout-tight">
-              <span aria-hidden="true">⚠</span>
-              <span><strong>Unplug both USB-C cables before wiring the servo.</strong></span>
+              <span><strong>Warning: Unplug both USB-C cables before wiring the servo.</strong></span>
             </div>
-            <p class="card-note">Verify Brown (<code>GND</code>), Red (<code>5V</code>), and Orange (<code>GPIO 14</code>) pin placement before connecting power; never use <code>3V3</code>.</p>
+            <p class="card-note">Check Brown (<code>GND</code>), Red (<code>5V</code>), and Orange (<code>GPIO 14</code>) before powering on; never use <code>3V3</code>.</p>
           </div>
         </div>
       </div>
@@ -1767,30 +1763,30 @@ cd finger-robot</pre>
       <div class="grid-3">
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title"><span class="step-num">1</span> Connect Servo &amp; Dual USB-C</h3>
+            <h3 class="card-title"><span class="step-num">1</span> Connect servo &amp; USB-C</h3>
             <span class="badge badge-slate">Hardware</span>
           </div>
           <ol class="step-list">
-            <li><strong>SG90 Brown</strong> → <code>GND</code> (bottom-left pin).</li>
-            <li><strong>SG90 Red</strong> → <code>5V</code> (bottom-right pin; never <code>3V3</code>).</li>
-            <li><strong>SG90 Orange</strong> → <code>GPIO 14</code> (1 pin above <code>5V</code>).</li>
-            <li><strong>UART (Left USB-C)</strong> → Controller host (or <code>5 V / 2 A+</code> brick).</li>
-            <li><strong>OTG (Right USB-C)</strong> → Target laptop USB-C / TB4.</li>
+            <li><strong>SG90 Brown</strong> → <code>GND</code> (bottom-left)</li>
+            <li><strong>SG90 Red</strong> → <code>5V</code> (bottom-right; never <code>3V3</code>)</li>
+            <li><strong>SG90 Orange</strong> → <code>GPIO 14</code> (1 above <code>5V</code>)</li>
+            <li><strong>UART (left USB-C)</strong> → host (or <code>5 V / 2 A+</code> brick)</li>
+            <li><strong>OTG (right USB-C)</strong> → target Mac USB-C / TB4</li>
           </ol>
-          <p class="card-note">Set presser dovetail to <code>X = 0</code>, <code>Y = +3</code> ticks and ensure <code>leaf_shoe</code> is <strong>PETG</strong> before powered presses.</p>
+          <p class="card-note">Set the dovetail to <code>X = 0</code>, <code>Y = +3</code> ticks and confirm <code>leaf_shoe</code> is <strong>PETG</strong> before testing.</p>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title"><span class="step-num">2</span> Flash Unified Firmware</h3>
+            <h3 class="card-title"><span class="step-num">2</span> Flash firmware</h3>
             <span class="badge badge-teal">arduino-cli</span>
           </div>
-          <p class="card-desc">Compiles <code>esp_camera</code> + <code>GPIO 14</code> MCPWM + TinyUSB HID + UART/BLE into one binary (<code>huge_app</code>, OPI PSRAM):</p>
+          <p class="card-desc">Builds camera, <code>GPIO 14</code> servo, TinyUSB HID, and UART/BLE (<code>huge_app</code>, OPI PSRAM):</p>
           <div class="code-box">
             <pre>./firmware/flash.sh</pre>
             <button type="button" class="copy-btn" aria-label="Copy flash firmware command">Copy</button>
           </div>
-          <p class="card-note">In shared offices, disable unauthenticated BLE (<code>-DENABLE_BLE=0</code>):</p>
+          <p class="card-note">Shared room? Disable unauthenticated BLE (<code>-DENABLE_BLE=0</code>):</p>
           <div class="code-box">
             <pre>./firmware/flash.sh --no-ble</pre>
             <button type="button" class="copy-btn" aria-label="Copy flash without BLE command">Copy</button>
@@ -1799,10 +1795,10 @@ cd finger-robot</pre>
 
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title"><span class="step-num">3</span> Define <code>rig()</code> &amp; Calibrate</h3>
+            <h3 class="card-title"><span class="step-num">3</span> Define <code>rig()</code> &amp; calibrate</h3>
             <span class="badge badge-amber">rigctl.py</span>
           </div>
-          <p class="card-desc">Define a zsh/bash-safe <code>rig()</code> function (add <code>--with bleak</code> inside <code>uv run</code> for <code>--ble</code> fallback):</p>
+          <p class="card-desc">Add <code>rig()</code> to zsh or bash (add <code>--with bleak</code> to <code>uv run</code> for <code>--ble</code>):</p>
           <div class="code-box code-stack">
             <pre>export FINGER_ROBOT_DIR="$PWD"
 rig() {
@@ -1812,7 +1808,7 @@ rig() {
 }</pre>
             <button type="button" class="copy-btn" aria-label="Copy rig shell function">Copy</button>
           </div>
-          <p class="card-note">Keep the rig <strong>off the laptop</strong> first — verify board/camera/HID and step <code>move</code> incrementally before mounting:</p>
+          <p class="card-note">Keep the rig <strong>off the laptop</strong> first; check status, snap, and HID, then step <code>move</code> up:</p>
           <div class="code-box code-stack">
             <pre>rig status
 rig snap --out /tmp/screen.jpg
@@ -1823,7 +1819,7 @@ rig move 1400
 rig rest</pre>
             <button type="button" class="copy-btn" aria-label="Copy off-laptop verification and calibration commands">Copy</button>
           </div>
-          <p class="card-note">Once calibrated, mount on the laptop and test with your measured pulse width:</p>
+          <p class="card-note">Mount on the laptop and test with your calibrated pulse:</p>
           <div class="code-box code-stack">
             <pre>rig press --ms 300 --us &lt;calibrated&gt;</pre>
             <button type="button" class="copy-btn" aria-label="Copy calibrated press command">Copy</button>
@@ -1833,8 +1829,8 @@ rig rest</pre>
 
       <div class="sample-out" aria-label="Expected verification outputs">
         <div class="card-head">
-          <h3 class="card-title">Expected Sample Outputs</h3>
-          <span class="badge badge-slate">Verify Success</span>
+          <h3 class="card-title">Expected outputs</h3>
+          <span class="badge badge-slate">Sanity check</span>
         </div>
         <div class="sample-grid">
           <div class="sample-item">
@@ -1848,7 +1844,7 @@ rig rest</pre>
           <div class="sample-item">
             <div class="sample-cmd">rig hid status</div>
             <div class="sample-res">OK usb_ready=1 usb_mounted=1 hid_ready=1</div>
-            <p class="sample-note"><code>usb_ready=0</code> is normal when the target laptop is powered off or pre-xHCI.</p>
+            <p class="sample-note"><code>usb_ready=0</code> is normal when the Mac is off or early in boot.</p>
           </div>
         </div>
       </div>
@@ -1857,50 +1853,50 @@ rig rest</pre>
     <!-- SECTION 4: STRUCTURED COMMAND REFERENCE -->
     <section id="commands">
       <div class="sec-head">
-        <h2><span class="sec-num">04</span> Command Reference</h2>
-        <span class="sec-note"><code>firmware/rigctl.py</code> subcommands, bounds, and environment variables</span>
+        <h2><span class="sec-num">04</span> Command reference</h2>
+        <span class="sec-note"><code>firmware/rigctl.py</code> commands and limits.</span>
       </div>
 
-      <p class="ref-prereq">All Copy buttons use the <code>rig()</code> shell function from <a href="#quickstart">Quick Start Step 3</a> (or run <code class="code-wrap">uv run --with pyserial python3 firmware/rigctl.py</code>; add <code>--with bleak</code> for <code>--ble</code>).</p>
+      <p class="ref-prereq">Copy buttons use <code>rig()</code> from <a href="#quickstart">Quick start step 3</a> (or <code class="code-wrap">uv run --with pyserial python3 firmware/rigctl.py</code>; add <code>--with bleak</code> for <code>--ble</code>).</p>
 
       <div class="tabs" role="tablist" aria-label="Command categories">
         <button type="button" class="tab-btn active" id="tab-camera" role="tab" aria-selected="true" aria-controls="panel-camera" tabindex="0" data-tab="camera">Camera</button>
-        <button type="button" class="tab-btn" id="tab-power" role="tab" aria-selected="false" aria-controls="panel-power" tabindex="-1" data-tab="power">Power Button</button>
+        <button type="button" class="tab-btn" id="tab-power" role="tab" aria-selected="false" aria-controls="panel-power" tabindex="-1" data-tab="power">Power button</button>
         <button type="button" class="tab-btn" id="tab-keyboard" role="tab" aria-selected="false" aria-controls="panel-keyboard" tabindex="-1" data-tab="keyboard">Keyboard</button>
         <button type="button" class="tab-btn" id="tab-mouse" role="tab" aria-selected="false" aria-controls="panel-mouse" tabindex="-1" data-tab="mouse">Mouse</button>
-        <button type="button" class="tab-btn" id="tab-safety" role="tab" aria-selected="false" aria-controls="panel-safety" tabindex="-1" data-tab="safety">Safety &amp; Env</button>
+        <button type="button" class="tab-btn" id="tab-safety" role="tab" aria-selected="false" aria-controls="panel-safety" tabindex="-1" data-tab="safety">Safety &amp; env</button>
       </div>
 
       <div class="tab-panel active" id="panel-camera" role="tabpanel" aria-labelledby="tab-camera" tabindex="0" data-panel="camera">
-        <h3 class="print-only-heading">Camera Commands</h3>
+        <h3 class="print-only-heading">Camera commands</h3>
         <div class="table-wrap">
           <table class="cmd-table" role="table">
             <thead role="rowgroup">
-              <tr role="row"><th role="columnheader">Command</th><th role="columnheader">Flags / Arguments</th><th role="columnheader">Behavior</th><th role="columnheader">Copy</th></tr>
+              <tr role="row"><th role="columnheader">Command</th><th role="columnheader">Flags</th><th role="columnheader">What it does</th><th role="columnheader">Copy</th></tr>
             </thead>
             <tbody role="rowgroup">
               <tr role="row">
                 <td role="cell" data-label="Command"><code>status</code></td>
-                <td role="cell" data-label="Flags / Arguments"><em>none</em></td>
-                <td role="cell" data-label="Behavior">Prints firmware version, camera sensor status, flip state, servo defaults, USB HID readiness, and BLE state.</td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Prints firmware version, camera state, flip, servo defaults, HID status, and BLE state.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig status" aria-label="Copy rig status command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>snap</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>--out &lt;path&gt;</code> (required)</td>
-                <td role="cell" data-label="Behavior">Discards 2 warmup frames and writes one JPEG (GC0308 <code>640×480</code> SW JPEG q=85 or OV2640/OV3660 HW JPEG).</td>
+                <td role="cell" data-label="Flags"><code>--out &lt;path&gt;</code> (required)</td>
+                <td role="cell" data-label="What it does">Drops 2 warmup frames and saves one JPEG (GC0308 <code>640×480</code> SW q=85, or OV2640/OV3660 HW).</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig snap --out /tmp/screen.jpg" aria-label="Copy rig snap command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>flip</code></td>
-                <td role="cell" data-label="Flags / Arguments"><em>none</em></td>
-                <td role="cell" data-label="Behavior">Toggles camera <code>vflip</code> + <code>hmirror</code> orientation when image appears upside-down.</td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Toggles <code>vflip</code> and <code>hmirror</code> if the image is upside down.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig flip" aria-label="Copy rig flip command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>exposure</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>--auto</code> or <code>--aec &lt;0..1200&gt;</code> <code>--gain &lt;0..30&gt;</code></td>
-                <td role="cell" data-label="Behavior">Locks manual exposure/gain for dark 1TR / boot screens (<code>--aec 600 --gain 4</code>) or restores auto exposure.</td>
+                <td role="cell" data-label="Flags"><code>--auto</code> or <code>--aec &lt;0..1200&gt;</code> <code>--gain &lt;0..30&gt;</code></td>
+                <td role="cell" data-label="What it does">Sets manual exposure/gain for dark screens (<code>--aec 600 --gain 4</code>), or restores auto.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig exposure --aec 600 --gain 4" aria-label="Copy rig exposure command">Copy</button></td>
               </tr>
             </tbody>
@@ -1909,35 +1905,35 @@ rig rest</pre>
       </div>
 
       <div class="tab-panel" id="panel-power" role="tabpanel" aria-labelledby="tab-power" tabindex="0" data-panel="power">
-        <h3 class="print-only-heading">Power Button Commands</h3>
+        <h3 class="print-only-heading">Power button commands</h3>
         <div class="table-wrap">
           <table class="cmd-table" role="table">
             <thead role="rowgroup">
-              <tr role="row"><th role="columnheader">Command</th><th role="columnheader">Flags / Arguments</th><th role="columnheader">Behavior</th><th role="columnheader">Copy</th></tr>
+              <tr role="row"><th role="columnheader">Command</th><th role="columnheader">Flags</th><th role="columnheader">What it does</th><th role="columnheader">Copy</th></tr>
             </thead>
             <tbody role="rowgroup">
               <tr role="row">
                 <td role="cell" data-label="Command"><code>press</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>--ms &lt;100..15000&gt;</code> <code>[--us 2100]</code> <code>[--rest-us 550]</code> <code>[--yes]</code></td>
-                <td role="cell" data-label="Behavior">Ramps smoothly (<code>&lt;= 22 µs / 20 ms</code>) rest → press, holds <code>ms</code>, returns to rest, and detaches MCPWM. Holds <code>&gt; 2000 ms</code> require <code>--yes</code>.</td>
+                <td role="cell" data-label="Flags"><code>--ms &lt;100..15000&gt;</code> <code>[--us 2100]</code> <code>[--rest-us 550]</code> <code>[--yes]</code></td>
+                <td role="cell" data-label="What it does">Ramps (<code>&lt;= 22 µs / 20 ms</code>) to press, holds <code>ms</code>, returns to rest, and detaches MCPWM. Needs <code>--yes</code> above <code>2000 ms</code>.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig press --ms 300 --us 2100" aria-label="Copy rig press command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>press</code> (1TR hold)</td>
-                <td role="cell" data-label="Flags / Arguments"><code>--ms 10500 --yes</code></td>
-                <td role="cell" data-label="Behavior">Cold-boot long hold for macOS Startup Options / 1TR Recovery; firmware watchdog hard-caps every hold at <code>15000 ms</code>.</td>
+                <td role="cell" data-label="Flags"><code>--ms 10500 --yes</code></td>
+                <td role="cell" data-label="What it does">Cold-boot hold for Startup Options; firmware caps every hold at <code>15000 ms</code>.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig press --ms 10500 --yes" aria-label="Copy rig press 1TR hold command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>move</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>&lt;us&gt;</code> (<code>550..2450</code>)</td>
-                <td role="cell" data-label="Behavior">Moves directly to pulse width for incremental mechanical calibration, settles, and detaches MCPWM.</td>
+                <td role="cell" data-label="Flags"><code>&lt;us&gt;</code> (<code>550..2450</code>)</td>
+                <td role="cell" data-label="What it does">Moves straight to a pulse width for calibration, settles, and detaches MCPWM.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig move 900" aria-label="Copy rig move command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>rest</code></td>
-                <td role="cell" data-label="Flags / Arguments"><em>none</em></td>
-                <td role="cell" data-label="Behavior">Immediately aborts any motion (<code>R</code>), homes smoothly to <code>550 µs</code> rest pose, and detaches MCPWM.</td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Stops active motion (<code>R</code>), returns to <code>550 µs</code>, and detaches MCPWM.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig rest" aria-label="Copy rig rest command">Copy</button></td>
               </tr>
             </tbody>
@@ -1946,53 +1942,53 @@ rig rest</pre>
       </div>
 
       <div class="tab-panel" id="panel-keyboard" role="tabpanel" aria-labelledby="tab-keyboard" tabindex="0" data-panel="keyboard">
-        <h3 class="print-only-heading">Keyboard Commands</h3>
+        <h3 class="print-only-heading">Keyboard commands</h3>
         <div class="table-wrap">
           <table class="cmd-table" role="table">
             <thead role="rowgroup">
-              <tr role="row"><th role="columnheader">Command</th><th role="columnheader">Flags / Arguments</th><th role="columnheader">Behavior</th><th role="columnheader">Copy</th></tr>
+              <tr role="row"><th role="columnheader">Command</th><th role="columnheader">Flags</th><th role="columnheader">What it does</th><th role="columnheader">Copy</th></tr>
             </thead>
             <tbody role="rowgroup">
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid status</code></td>
-                <td role="cell" data-label="Flags / Arguments"><em>none</em></td>
-                <td role="cell" data-label="Behavior">Non-blocking check returning <code>usb_ready=0|1</code> before sending keyboard or mouse events.</td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Returns <code>usb_ready=0|1</code> without blocking.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid status" aria-label="Copy rig hid status command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid type</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>&lt;text...&gt;</code></td>
-                <td role="cell" data-label="Behavior">Types literal string over Boot Keyboard; escapes <code>\n</code>, <code>\t</code>, and <code>\\</code> automatically.</td>
+                <td role="cell" data-label="Flags"><code>&lt;text...&gt;</code></td>
+                <td role="cell" data-label="What it does">Types literal text over Boot Keyboard; handles <code>\n</code>, <code>\t</code>, and <code>\\</code>.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid type $'hello\n'" aria-label="Copy rig hid type command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid key</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>&lt;combo...&gt;</code></td>
-                <td role="cell" data-label="Behavior">Taps one or more keys or <code>+</code>-joined chords (<code>enter</code>, <code>esc</code>, <code>tab</code>, <code>cmd+space</code>, <code>ctrl+alt+del</code>).</td>
+                <td role="cell" data-label="Flags"><code>&lt;combo...&gt;</code></td>
+                <td role="cell" data-label="What it does">Taps keys or <code>+</code>-chords (<code>enter</code>, <code>esc</code>, <code>tab</code>, <code>cmd+space</code>, <code>ctrl+alt+del</code>).</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid key cmd+space" aria-label="Copy rig hid key command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid keydown</code> / <code>keyup</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>&lt;combo&gt;</code></td>
-                <td role="cell" data-label="Behavior">Presses and holds, or releases, a modifier/key combo.</td>
+                <td role="cell" data-label="Flags"><code>&lt;combo&gt;</code></td>
+                <td role="cell" data-label="What it does">Holds or releases a key or chord.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid keydown shift" aria-label="Copy rig hid keydown command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid hold</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>&lt;combo&gt;</code> <code>[--ms 1000]</code></td>
-                <td role="cell" data-label="Behavior">Holds key/combo for <code>10..15000 ms</code> then auto-releases (e.g. <code>cmd+r --ms 1500</code>).</td>
+                <td role="cell" data-label="Flags"><code>&lt;combo&gt;</code> <code>[--ms 1000]</code></td>
+                <td role="cell" data-label="What it does">Holds a key or chord for <code>10..15000 ms</code>, then releases (e.g. <code>cmd+r --ms 1500</code>).</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid hold cmd+r --ms 1500" aria-label="Copy rig hid hold command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid media</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code class="code-wrap">volup|<wbr>voldown|<wbr>mute|<wbr>play|<wbr>next|<wbr>prev|<wbr>brightup|<wbr>brightdown</code></td>
-                <td role="cell" data-label="Behavior">Sends USB Consumer Control media key event.</td>
+                <td role="cell" data-label="Flags"><code class="code-wrap">volup|<wbr>voldown|<wbr>mute|<wbr>play|<wbr>next|<wbr>prev|<wbr>brightup|<wbr>brightdown</code></td>
+                <td role="cell" data-label="What it does">Sends a Consumer Control media key.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid media volup" aria-label="Copy rig hid media command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid release</code></td>
-                <td role="cell" data-label="Flags / Arguments"><em>none</em></td>
-                <td role="cell" data-label="Behavior">Releases all held keyboard keys, modifiers, and mouse buttons.</td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Releases all held keys, modifiers, and mouse buttons.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid release" aria-label="Copy rig hid release command">Copy</button></td>
               </tr>
             </tbody>
@@ -2001,47 +1997,47 @@ rig rest</pre>
       </div>
 
       <div class="tab-panel" id="panel-mouse" role="tabpanel" aria-labelledby="tab-mouse" tabindex="0" data-panel="mouse">
-        <h3 class="print-only-heading">Mouse Commands</h3>
+        <h3 class="print-only-heading">Mouse commands</h3>
         <div class="table-wrap">
           <table class="cmd-table" role="table">
             <thead role="rowgroup">
-              <tr role="row"><th role="columnheader">Command</th><th role="columnheader">Flags / Arguments</th><th role="columnheader">Behavior</th><th role="columnheader">Copy</th></tr>
+              <tr role="row"><th role="columnheader">Command</th><th role="columnheader">Flags</th><th role="columnheader">What it does</th><th role="columnheader">Copy</th></tr>
             </thead>
             <tbody role="rowgroup">
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid move</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>&lt;x&gt; &lt;y&gt;</code> <code>[--screen WxH]</code></td>
-                <td role="cell" data-label="Behavior">Moves absolute pointer (<code>0.0..1.0</code> normalized to <code>0..32767</code>, or pixel coords <code>&gt; 1</code> with <code>--screen</code>).</td>
+                <td role="cell" data-label="Flags"><code>&lt;x&gt; &lt;y&gt;</code> <code>[--screen WxH]</code></td>
+                <td role="cell" data-label="What it does">Moves pointer to <code>0.0..1.0</code> normalized coords (<code>0..32767</code>), or pixel coords (<code>&gt; 1</code>) with <code>--screen</code>.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid move 0.5 0.5" aria-label="Copy rig hid move command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid click</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>[btn] [x y]</code> <code>[--screen WxH]</code></td>
-                <td role="cell" data-label="Behavior">Clicks <code class="code-wrap">left|<wbr>right|<wbr>middle|<wbr>back|<wbr>forward</code> (default <code>left</code>), optionally moving to <code>(x, y)</code> first.</td>
+                <td role="cell" data-label="Flags"><code>[btn] [x y]</code> <code>[--screen WxH]</code></td>
+                <td role="cell" data-label="What it does">Clicks <code class="code-wrap">left|<wbr>right|<wbr>middle|<wbr>back|<wbr>forward</code> (default <code>left</code>), optionally at <code>(x, y)</code>.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid click left 0.48 0.44" aria-label="Copy rig hid click command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid dblclick</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>[btn] [x y]</code> <code>[--screen WxH]</code></td>
-                <td role="cell" data-label="Behavior">Double-clicks specified button at current or target coordinates.</td>
+                <td role="cell" data-label="Flags"><code>[btn] [x y]</code> <code>[--screen WxH]</code></td>
+                <td role="cell" data-label="What it does">Double-clicks a button at the current or given <code>(x, y)</code>.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid dblclick 0.25 0.75" aria-label="Copy rig hid dblclick command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid mousedown</code> / <code>mouseup</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>[btn] [x y]</code> <code>[--screen WxH]</code></td>
-                <td role="cell" data-label="Behavior">Presses or releases a mouse button at current or target coordinates.</td>
+                <td role="cell" data-label="Flags"><code>[btn] [x y]</code> <code>[--screen WxH]</code></td>
+                <td role="cell" data-label="What it does">Presses or releases a button at the current or given <code>(x, y)</code>.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid mousedown left 0.2 0.2" aria-label="Copy rig hid mousedown command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid drag</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>&lt;x1&gt; &lt;y1&gt; &lt;x2&gt; &lt;y2&gt;</code> <code>[--steps 20]</code> <code>[--screen WxH]</code></td>
-                <td role="cell" data-label="Behavior">Interpolated left-button drag across <code>1..200</code> steps.</td>
+                <td role="cell" data-label="Flags"><code>&lt;x1&gt; &lt;y1&gt; &lt;x2&gt; &lt;y2&gt;</code> <code>[--steps 20]</code> <code>[--screen WxH]</code></td>
+                <td role="cell" data-label="What it does">Left-drags across <code>1..200</code> interpolated steps.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid drag 0.2 0.2 0.8 0.8 --steps 20" aria-label="Copy rig hid drag command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid scroll</code></td>
-                <td role="cell" data-label="Flags / Arguments"><code>&lt;delta&gt;</code></td>
-                <td role="cell" data-label="Behavior">Relative vertical scroll wheel (positive = up, negative = down).</td>
+                <td role="cell" data-label="Flags"><code>&lt;delta&gt;</code></td>
+                <td role="cell" data-label="What it does">Vertical scroll wheel (positive up, negative down).</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid scroll -5" aria-label="Copy rig hid scroll command">Copy</button></td>
               </tr>
             </tbody>
@@ -2050,37 +2046,37 @@ rig rest</pre>
       </div>
 
       <div class="tab-panel" id="panel-safety" role="tabpanel" aria-labelledby="tab-safety" tabindex="0" data-panel="safety">
-        <h3 class="print-only-heading">Safety &amp; Environment Flags</h3>
+        <h3 class="print-only-heading">Safety &amp; env flags</h3>
         <div class="table-wrap">
           <table class="env-table" role="table">
             <thead role="rowgroup">
-              <tr role="row"><th role="columnheader">Flag / Variable</th><th role="columnheader">Default / Range</th><th role="columnheader">Purpose</th></tr>
+              <tr role="row"><th role="columnheader">Flag / variable</th><th role="columnheader">Default / range</th><th role="columnheader">What it does</th></tr>
             </thead>
             <tbody role="rowgroup">
               <tr role="row">
-                <td role="cell" data-label="Flag / Variable"><code>--port &lt;dev&gt;</code> / <code>FINGER_ROBOT_PORT</code></td>
-                <td role="cell" data-label="Default / Range">Auto-detect (<code class="code-wrap">cu.usbmodem*,<wbr> ttyACM*,<wbr> ttyUSB*</code>)</td>
-                <td role="cell" data-label="Purpose">Pins exact USB-UART serial port (<code>115200</code> baud, DTR/RTS disabled so opening port does not reset board).</td>
+                <td role="cell" data-label="Flag / variable"><code>--port &lt;dev&gt;</code> / <code>FINGER_ROBOT_PORT</code></td>
+                <td role="cell" data-label="Default / range">Auto-detect (<code class="code-wrap">cu.usbmodem*,<wbr> ttyACM*,<wbr> ttyUSB*</code>)</td>
+                <td role="cell" data-label="What it does">Pins the UART port (<code>115200</code> baud, DTR/RTS off so opening doesn't reset).</td>
               </tr>
               <tr role="row">
-                <td role="cell" data-label="Flag / Variable"><code>--ble</code> / <code>--ble-name</code> / <code>--ble-timeout</code></td>
-                <td role="cell" data-label="Default / Range"><code class="code-wrap">FINGER_ROBOT_BLE_NAME="finger-robot"</code>, <code>12.0 s</code></td>
-                <td role="cell" data-label="Purpose">Forces wireless BLE Nordic UART Service transport via <code>bleak</code> (requires <code>--with bleak</code>; auto-fallback if no serial device responds).</td>
+                <td role="cell" data-label="Flag / variable"><code>--ble</code> / <code>--ble-name</code> / <code>--ble-timeout</code></td>
+                <td role="cell" data-label="Default / range"><code class="code-wrap">FINGER_ROBOT_BLE_NAME="finger-robot"</code>, <code>12.0 s</code></td>
+                <td role="cell" data-label="What it does">Uses BLE Nordic UART via <code>bleak</code> (needs <code>--with bleak</code>; auto-fallback if no serial responds).</td>
               </tr>
               <tr role="row">
-                <td role="cell" data-label="Flag / Variable"><code>--screen WxH</code> / <code>FINGER_ROBOT_SCREEN</code></td>
-                <td role="cell" data-label="Default / Range">Optional (e.g. <code>1512x982</code>)</td>
-                <td role="cell" data-label="Purpose">Required when passing pixel coordinates <code>&gt; 1</code> instead of resolution-independent <code>0.0..1.0</code> normalized coords.</td>
+                <td role="cell" data-label="Flag / variable"><code>--screen WxH</code> / <code>FINGER_ROBOT_SCREEN</code></td>
+                <td role="cell" data-label="Default / range">Optional (e.g. <code>1512x982</code>)</td>
+                <td role="cell" data-label="What it does">Maps pixel coords (<code>&gt; 1</code>) instead of <code>0.0..1.0</code>.</td>
               </tr>
               <tr role="row">
-                <td role="cell" data-label="Flag / Variable">Servo Hardware Bounds</td>
-                <td role="cell" data-label="Default / Range"><code>550–2450 µs</code> · <code>100–15000 ms</code></td>
-                <td role="cell" data-label="Purpose">Default rest <code>550 µs</code>, default press <code>2100 µs</code>, <code>--yes</code> required above <code>2000 ms</code>, hardware MCPWM detached at rest.</td>
+                <td role="cell" data-label="Flag / variable">Servo bounds</td>
+                <td role="cell" data-label="Default / range"><code>550–2450 µs</code> · <code>100–15000 ms</code></td>
+                <td role="cell" data-label="What it does">Rest <code>550 µs</code>, press <code>2100 µs</code>; <code>--yes</code> needed over <code>2000 ms</code>; MCPWM detaches at rest.</td>
               </tr>
               <tr role="row">
-                <td role="cell" data-label="Flag / Variable"><code>flash.sh</code> Options</td>
-                <td role="cell" data-label="Default / Range"><code>--compile-only</code> · <code>--port &lt;dev&gt;</code> · <code>--no-ble</code></td>
-                <td role="cell" data-label="Purpose">Compiles with <code class="code-wrap">USBMode=default,<wbr>CDCOnBoot=default,<wbr>PSRAM=opi,<wbr>FlashSize=8M,<wbr>PartitionScheme=huge_app</code>; <code>--no-ble</code> passes <code>-DENABLE_BLE=0</code>.</td>
+                <td role="cell" data-label="Flag / variable"><code>flash.sh</code> options</td>
+                <td role="cell" data-label="Default / range"><code>--compile-only</code> · <code>--port &lt;dev&gt;</code> · <code>--no-ble</code></td>
+                <td role="cell" data-label="What it does">Uses <code class="code-wrap">USBMode=default,<wbr>CDCOnBoot=default,<wbr>PSRAM=opi,<wbr>FlashSize=8M,<wbr>PartitionScheme=huge_app</code>; <code>--no-ble</code> sets <code>-DENABLE_BLE=0</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -2091,15 +2087,15 @@ rig rest</pre>
     <!-- SECTION 5: AGENT SKILL & AUTONOMOUS 1TR LOOP -->
     <section id="agent-skill">
       <div class="sec-head">
-        <h2><span class="sec-num">05</span> Agent Skill &amp; Autonomous 1TR Loop</h2>
-        <span class="sec-note">Install <code>skills/finger-robot/SKILL.md</code> on your machine for coding agents</span>
+        <h2><span class="sec-num">05</span> Agent skill &amp; 1TR loop</h2>
+        <span class="sec-note">Install <code>skills/finger-robot/SKILL.md</code> for coding agents.</span>
       </div>
 
       <div class="grid-3">
         <div class="card">
           <div class="card-head">
             <h3 class="card-title">Claude Code</h3>
-            <span class="badge badge-slate">Global Skill</span>
+            <span class="badge badge-slate">Global skill</span>
           </div>
           <div class="code-box code-stack">
             <pre>mkdir -p ~/.claude/skills &amp;&amp;
@@ -2107,12 +2103,12 @@ ln -s "$(pwd)/skills/finger-robot" \
   ~/.claude/skills/finger-robot</pre>
             <button type="button" class="copy-btn" aria-label="Copy Claude Code global skill install command">Copy</button>
           </div>
-          <p class="card-note">Run from your cloned <code>finger-robot</code> directory. Restart your agent and confirm <code>finger-robot</code> is listed. The skill uses <code class="code-wrap">$FINGER_ROBOT_DIR/firmware/rigctl.py</code> / <code>rig()</code> so it works from any project.</p>
+          <p class="card-note">Run in your <code>finger-robot</code> clone, then restart Claude Code and verify <code>finger-robot</code> loads. Calls <code class="code-wrap">$FINGER_ROBOT_DIR/firmware/rigctl.py</code> via <code>rig()</code> from any folder.</p>
         </div>
         <div class="card">
           <div class="card-head">
             <h3 class="card-title">Codex / OpenCode</h3>
-            <span class="badge badge-slate">Global Skill</span>
+            <span class="badge badge-slate">Global skill</span>
           </div>
           <div class="code-box code-stack">
             <pre>mkdir -p ~/.codex/skills &amp;&amp;
@@ -2120,11 +2116,11 @@ ln -s "$(pwd)/skills/finger-robot" \
   ~/.codex/skills/finger-robot</pre>
             <button type="button" class="copy-btn" aria-label="Copy Codex global skill install command">Copy</button>
           </div>
-          <p class="card-note">Run from your cloned <code>finger-robot</code> directory. Restart your agent and confirm <code>finger-robot</code> is listed. Uses <code class="code-wrap">$FINGER_ROBOT_DIR/firmware/rigctl.py</code> / <code>rig()</code> so it works from any project.</p>
+          <p class="card-note">Run in your <code>finger-robot</code> clone, then restart Codex or OpenCode.</p>
         </div>
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title">Repo-Local (Project)</h3>
+            <h3 class="card-title">Project-local</h3>
             <span class="badge badge-slate">Portable</span>
           </div>
           <div class="code-box code-stack">
@@ -2135,61 +2131,61 @@ cp -R \
 /path/to/your-project/.claude/skills/</pre>
             <button type="button" class="copy-btn" aria-label="Copy repo-local skill install command">Copy</button>
           </div>
-          <p class="card-note">Copies into your target project (replace both paths; use <code>.agents/skills/</code> for portable non-Claude agents). Restart and confirm <code>finger-robot</code> is listed.</p>
+          <p class="card-note">Copies the skill into one repo (update both paths; use <code>.agents/skills/</code> for non-Claude agents), then restart.</p>
         </div>
       </div>
 
       <div class="card mt-14">
         <div class="card-head">
-          <h3 class="card-title">Autonomous macOS Startup Options / 1TR Recovery Loop</h3>
-          <span class="badge badge-teal">Snap-After-Every-Step</span>
+          <h3 class="card-title">macOS Startup Options (1TR) loop</h3>
+          <span class="badge badge-teal">Snap every step</span>
         </div>
         <div class="workflow-grid">
           <div class="wf-step">
-            <div class="wf-step-title"><span>01</span> Verify Target is OFF</div>
-            <p>A sleeping Mac also shows a black screen — confirm both: <code>snap</code> is dark and SSH/ping times out.</p>
+            <div class="wf-step-title"><span>01</span> Confirm target is off</div>
+            <p>Sleeping Macs also have black screens, so confirm <code>snap</code> is dark and SSH/ping time out.</p>
             <div class="code-box"><pre>rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 01 snap command">Copy</button></div>
           </div>
           <div class="wf-step">
             <div class="wf-step-title"><span>02</span> Hold Touch ID (10.5 s)</div>
-            <p>Cold-boot long hold triggers Startup Options, then ramps smoothly back to <code>550 µs</code>.</p>
+            <p>Holds 10.5 s for Startup Options, then ramps back to <code>550 µs</code>.</p>
             <div class="code-box"><pre>rig press --ms 10500 --yes</pre><button type="button" class="copy-btn" aria-label="Copy step 02 cold hold command">Copy</button></div>
           </div>
           <div class="wf-step">
-            <div class="wf-step-title"><span>03</span> Lock Dark Exposure</div>
-            <p>Wait ~5 s, boost manual exposure if needed, and verify boot picker icons via <code>snap</code>.</p>
+            <div class="wf-step-title"><span>03</span> Lock dark exposure</div>
+            <p>Wait 5 s, boost exposure if dark, and check the boot picker with <code>snap</code>.</p>
             <div class="code-box"><pre>sleep 5 &amp;&amp;
 rig exposure --aec 600 --gain 4 &amp;&amp;
 rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 03 exposure and snap command">Copy</button></div>
           </div>
           <div class="wf-step">
-            <div class="wf-step-title"><span>04</span> Confirm USB HID Ready</div>
-            <p>Poll until <code>usb_ready=1</code> before injecting any keystrokes or mouse clicks.</p>
+            <div class="wf-step-title"><span>04</span> Check USB HID</div>
+            <p>Poll until <code>usb_ready=1</code> before sending keys or clicks.</p>
             <div class="code-box"><pre>rig hid status</pre><button type="button" class="copy-btn" aria-label="Copy step 04 hid status command">Copy</button></div>
           </div>
           <div class="wf-step">
-            <div class="wf-step-title"><span>05</span> Enter Options / Recovery</div>
-            <p>Select volume or <strong>Options</strong>, inspect <code>snap</code> (confirm any 1TR prompt), then press <code>enter</code>.</p>
-            <div class="wf-sublabel">5a. Highlight Options &amp; check screen</div>
+            <div class="wf-step-title"><span>05</span> Open Options</div>
+            <p>Select <strong>Options</strong>, confirm with <code>snap</code>, then press <code>enter</code>.</p>
+            <div class="wf-sublabel">5a. Select Options and snap</div>
             <div class="code-box"><pre>rig hid key right &amp;&amp;
-rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 05a highlight Options and snap command">Copy</button></div>
-            <div class="wf-sublabel">5b. Confirm selection &amp; check screen</div>
+rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 05a select Options and snap command">Copy</button></div>
+            <div class="wf-sublabel">5b. Confirm and snap</div>
             <div class="code-box"><pre>rig hid key enter &amp;&amp;
 rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 05b enter Options and snap command">Copy</button></div>
           </div>
           <div class="wf-step">
-            <div class="wf-step-title"><span>06</span> Auth &amp; Clean Up</div>
-            <p>Run each click and check <code>snap</code> before typing <code>&lt;TARGET_PASS&gt;</code> so one paste never targets the wrong screen.</p>
-            <div class="wf-sublabel">6a. Click &lt;TARGET_USER&gt; &amp; verify</div>
+            <div class="wf-step-title"><span>06</span> Unlock and clean up</div>
+            <p>Snap after each click before typing <code>&lt;TARGET_PASS&gt;</code> so you hit the right field.</p>
+            <div class="wf-sublabel">6a. Click &lt;TARGET_USER&gt; and snap</div>
             <div class="code-box"><pre>rig hid click left 0.48 0.44 &amp;&amp;
 rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 06a click user and snap command">Copy</button></div>
-            <div class="wf-sublabel">6b. Click Next &amp; verify password box</div>
+            <div class="wf-sublabel">6b. Click Next and snap</div>
             <div class="code-box"><pre>rig hid click left 0.53 0.68 &amp;&amp;
 rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 06b click Next and snap command">Copy</button></div>
-            <div class="wf-sublabel">6c. Type &lt;TARGET_PASS&gt; &amp; submit</div>
+            <div class="wf-sublabel">6c. Type &lt;TARGET_PASS&gt; and submit</div>
             <div class="code-box"><pre>rig hid type "&lt;TARGET_PASS&gt;" &amp;&amp;
 rig hid key enter</pre><button type="button" class="copy-btn" aria-label="Copy step 06c type password command">Copy</button></div>
-            <div class="wf-sublabel">6d. Release HID &amp; home servo</div>
+            <div class="wf-sublabel">6d. Release HID and rest servo</div>
             <div class="code-box"><pre>rig hid release &amp;&amp;
 rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d release HID and rest command">Copy</button></div>
           </div>
@@ -2197,32 +2193,32 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
 
         <div class="safety-grid">
           <div class="safety-item">
-            <strong>1. Confirm OFF before --ms &gt; 2000</strong>
-            <span>Holding Touch ID while awake/asleep forces abrupt power loss.</span>
+            <strong>1. Confirm off before --ms &gt; 2000</strong>
+            <span>Holding Touch ID on a live or sleeping Mac cuts power.</span>
           </div>
           <div class="safety-item">
-            <strong>2. Calibrate from 550 µs + PETG arm</strong>
-            <span>Step up with <code>rig move &lt;us&gt;</code>; PLA spring arms are fit-check only.</span>
+            <strong>2. Calibrate from 550 µs with PETG</strong>
+            <span>Step up with <code>rig move &lt;us&gt;</code>; PLA arms are for fit checks only.</span>
           </div>
           <div class="safety-item">
-            <strong>3. Respect 15 s watchdog &amp; --yes</strong>
-            <span>Firmware caps every hold at <code>15000 ms</code> and returns to <code>550 µs</code>. Keep <code>rig rest</code> ready; if it binds, lift rig or unplug <code>UART</code>.</span>
+            <strong>3. Watch the 15 s watchdog and --yes</strong>
+            <span>Firmware caps holds at <code>15000 ms</code> and returns to <code>550 µs</code>; keep <code>rig rest</code> ready, or lift the rig and unplug <code>UART</code> if it binds.</span>
           </div>
           <div class="safety-item">
-            <strong>4. Snap before and after motion, never during</strong>
-            <span>Never overlap camera capture with SG90 servo inrush current.</span>
+            <strong>4. Snap before and after moves</strong>
+            <span>Never capture a frame during SG90 inrush.</span>
           </div>
           <div class="safety-item">
             <strong>5. Run hid release after errors</strong>
             <span>Clears stuck modifiers (<code>cmd</code>, <code>shift</code>, <code>ctrl</code>) or mouse buttons.</span>
           </div>
           <div class="safety-item">
-            <strong>6. Flash --no-ble in shared spaces</strong>
-            <span>Default BLE (<code>"finger-robot"</code>) accepts unauthenticated centrals.</span>
+            <strong>6. Flash --no-ble in shared rooms</strong>
+            <span>Default BLE (<code>"finger-robot"</code>) has no authentication.</span>
           </div>
           <div class="safety-item">
-            <strong>7. Remove rig before closing lid</strong>
-            <span>Closing the MacBook lid with presser or stand mounted risks screen damage.</span>
+            <strong>7. Remove the rig before closing the lid</strong>
+            <span>Closing the lid over the presser can crack the display.</span>
           </div>
         </div>
       </div>
@@ -2231,73 +2227,73 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
     <!-- SECTION 6: CALIBRATION & TROUBLESHOOTING MATRIX -->
     <section id="troubleshooting">
       <div class="sec-head">
-        <h2><span class="sec-num">06</span> Calibration &amp; Troubleshooting Matrix</h2>
-        <span class="sec-note">Quick fault isolation for serial, USB-OTG HID, servo, and camera</span>
+        <h2><span class="sec-num">06</span> Troubleshooting</h2>
+        <span class="sec-note">Common serial, HID, servo, and camera fixes.</span>
       </div>
 
       <div class="table-wrap">
         <table role="table">
           <thead role="rowgroup">
-            <tr role="row"><th role="columnheader">Symptom</th><th role="columnheader">Likely Cause</th><th role="columnheader">Exact Fix</th></tr>
+            <tr role="row"><th role="columnheader">Symptom</th><th role="columnheader">Cause</th><th role="columnheader">Fix</th></tr>
           </thead>
           <tbody role="rowgroup">
             <tr role="row">
               <td role="cell" data-label="Symptom">No serial port (<code>usbmodem*</code> / <code>ttyACM*</code>)</td>
-              <td role="cell" data-label="Likely Cause">Charge-only USB-C cable, plugged into <code>OTG</code> instead of <code>UART</code>, or <code>5V</code>/<code>GND</code> short</td>
-              <td role="cell" data-label="Exact Fix">
+              <td role="cell" data-label="Cause">Charge-only cable, plugged into <code>OTG</code> instead of <code>UART</code>, or <code>5V</code>/<code>GND</code> short</td>
+              <td role="cell" data-label="Fix">
                 <ol class="fix-list">
-                  <li>Use a data-capable USB-C cable in <strong><code>UART</code></strong> (left port).</li>
-                  <li>Check the board power LED.</li>
-                  <li>If dark, unplug the servo and inspect <code>5V</code> / <code>GND</code> pins.</li>
+                  <li>Plug a data USB-C cable into <strong><code>UART</code></strong> (left port).</li>
+                  <li>Check the power LED.</li>
+                  <li>If dark, unplug the servo and inspect <code>5V</code> and <code>GND</code>.</li>
                 </ol>
               </td>
             </tr>
             <tr role="row">
-              <td role="cell" data-label="Symptom"><code>rig hid status</code> reports <code>usb_ready=0</code> / <code>ERR usb_not_ready</code></td>
-              <td role="cell" data-label="Likely Cause">Target laptop is off, asleep with USB blocked, or pre-xHCI early boot</td>
-              <td role="cell" data-label="Exact Fix">Boot/wake target, wait for USB enumeration, and verify the <strong><code>OTG</code></strong> cable (right port) is seated in target USB-C.</td>
+              <td role="cell" data-label="Symptom"><code>rig hid status</code> shows <code>usb_ready=0</code> or <code>ERR usb_not_ready</code></td>
+              <td role="cell" data-label="Cause">Mac is off, asleep with USB blocked, or pre-xHCI</td>
+              <td role="cell" data-label="Fix">Boot or wake the Mac, wait for enumeration, and check <strong><code>OTG</code></strong> (right port).</td>
             </tr>
             <tr role="row">
-              <td role="cell" data-label="Symptom">ESP32 resets or serial drops on <code>rig press</code></td>
-              <td role="cell" data-label="Likely Cause">Weak USB cable or host USB port brownout during SG90 inrush current</td>
-              <td role="cell" data-label="Exact Fix">
+              <td role="cell" data-label="Symptom">Board resets or serial drops on <code>rig press</code></td>
+              <td role="cell" data-label="Cause">Thin cable or host USB brownout from servo inrush</td>
+              <td role="cell" data-label="Fix">
                 <ol class="fix-list">
-                  <li>Switch to a short, rated USB-A-to-C data cable.</li>
-                  <li>Or power <strong><code>UART</code></strong> from a <code>5 V / 2 A+</code> wall brick and pass <code>--ble</code>.</li>
-                  <li>Optionally add a <code>470 µF</code> capacitor across <code>5V</code> and <code>GND</code>.</li>
+                  <li>Use a short, rated USB-A-to-C data cable.</li>
+                  <li>Or power <strong><code>UART</code></strong> from a <code>5 V / 2 A+</code> brick with <code>--ble</code>.</li>
+                  <li>Optionally bridge <code>5V</code> and <code>GND</code> with a <code>470 µF</code> cap.</li>
                 </ol>
               </td>
             </tr>
             <tr role="row">
-              <td role="cell" data-label="Symptom">Servo buzzes, stalls, or misses click</td>
-              <td role="cell" data-label="Likely Cause">Wrong <code>--us</code> travel, misaligned dovetail ticks, or PLA <code>leaf_shoe</code></td>
-              <td role="cell" data-label="Exact Fix">
+              <td role="cell" data-label="Symptom">Servo buzzes, stalls, or misses</td>
+              <td role="cell" data-label="Cause">Wrong <code>--us</code>, shifted dovetail, or PLA <code>leaf_shoe</code></td>
+              <td role="cell" data-label="Fix">
                 <ol class="fix-list">
-                  <li>Verify mechanical baseline (<code>X = 0</code> / <code>Y = +3</code> ticks).</li>
-                  <li>Switch <code>leaf_shoe.stl</code> to <strong>PETG</strong>.</li>
-                  <li>Calibrate from <code>550 µs</code> via <code>rig move &lt;us&gt;</code> (<code>550–2450 µs</code>).</li>
+                  <li>Set dovetail to <code>X = 0</code>, <code>Y = +3</code> ticks.</li>
+                  <li>Print <code>leaf_shoe.stl</code> in <strong>PETG</strong>.</li>
+                  <li>Calibrate up from <code>550 µs</code> with <code>rig move &lt;us&gt;</code> (<code>550–2450 µs</code>).</li>
                 </ol>
               </td>
             </tr>
             <tr role="row">
               <td role="cell" data-label="Symptom">Dark or blown-out 1TR frame</td>
-              <td role="cell" data-label="Likely Cause">Auto-exposure fighting dark boot screen or bright ambient light</td>
-              <td role="cell" data-label="Exact Fix">Run <code class="code-wrap">rig exposure --aec 600 --gain 4</code> for dark boot screens, or <code class="code-wrap">rig exposure --auto</code> in lit rooms.</td>
+              <td role="cell" data-label="Cause">Auto-exposure fighting a dark boot screen or bright light</td>
+              <td role="cell" data-label="Fix">Run <code class="code-wrap">rig exposure --aec 600 --gain 4</code> for dark screens, or <code class="code-wrap">rig exposure --auto</code> in lit rooms.</td>
             </tr>
             <tr role="row">
               <td role="cell" data-label="Symptom">Camera image is upside down</td>
-              <td role="cell" data-label="Likely Cause">Mounted sensor orientation inverted relative to viewer</td>
-              <td role="cell" data-label="Exact Fix">Run <code>rig flip</code> to toggle hardware <code>vflip</code> + <code>hmirror</code>.</td>
+              <td role="cell" data-label="Cause">Sensor mounted inverted</td>
+              <td role="cell" data-label="Fix">Run <code>rig flip</code> to toggle <code>vflip</code> and <code>hmirror</code>.</td>
             </tr>
             <tr role="row">
               <td role="cell" data-label="Symptom"><code>rig press --ms &gt; 2000</code> rejected</td>
-              <td role="cell" data-label="Likely Cause">Built-in long-hold safety interlock against accidental forced power-off</td>
-              <td role="cell" data-label="Exact Fix">Confirm target is OFF (dark <code>snap</code> + SSH/ping times out) and pass <code>--yes</code>.</td>
+              <td role="cell" data-label="Cause">Long-hold safety interlock</td>
+              <td role="cell" data-label="Fix">Confirm the target is off (dark <code>snap</code> + SSH/ping timeout), then pass <code>--yes</code>.</td>
             </tr>
             <tr role="row">
-              <td role="cell" data-label="Symptom">macOS shows Keyboard Setup Assistant</td>
-              <td role="cell" data-label="Likely Cause">First-time TinyUSB VID/PID attach on target macOS</td>
-              <td role="cell" data-label="Exact Fix">Verify via <code class="code-wrap">rig snap --out /tmp/screen.jpg</code>, then dismiss with <code class="code-wrap">rig hid key esc</code> or click Close.</td>
+              <td role="cell" data-label="Symptom">macOS opens Keyboard Setup Assistant</td>
+              <td role="cell" data-label="Cause">First time macOS sees the TinyUSB VID/PID</td>
+              <td role="cell" data-label="Fix">Check with <code class="code-wrap">rig snap --out /tmp/screen.jpg</code>, then send <code class="code-wrap">rig hid key esc</code> or click Close.</td>
             </tr>
           </tbody>
         </table>
@@ -2305,9 +2301,9 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
     </section>
 
     <footer>
-      <div>Finger Robot V4.1b · Single-MCU Freenove ESP32-S3 Remote Boot Rig · MIT License</div>
+      <div>Finger Robot V4.1b · Freenove ESP32-S3 remote boot rig · MIT License</div>
       <div class="footer-links">
-        <a href="https://github.com/sapoepsilon/finger-robot" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/sapoepsilon/finger-robot" target="_blank" rel="noopener">GitHub repo</a>
         <a href="https://github.com/sapoepsilon/finger-robot/tree/main/hardware/v4.1b/stls" target="_blank" rel="noopener">hardware/v4.1b/stls/</a>
         <a href="./assets/rig_scene.glb" download="rig_scene.glb">assets/rig_scene.glb</a>
         <a href="https://github.com/sapoepsilon/finger-robot/blob/main/skills/finger-robot/SKILL.md" target="_blank" rel="noopener">skills/finger-robot/SKILL.md</a>
@@ -2344,7 +2340,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
         hotspots: ['touch_id', 'sg90_servo', 'freenove_camera', 'freenove_usb_uart'],
       },
       board: {
-        label: 'Board & Wiring',
+        label: 'Board & wiring',
         pos: [0.224, 0.106, 0.454],
         target: [0.156, 0.072, 0.348],
         fov: 35,
@@ -2358,7 +2354,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
         hotspots: ['sg90_servo', 'leaf_shoe', 'touch_id'],
       },
       sightline: {
-        label: 'Camera Sightline',
+        label: 'Camera sightline',
         pos: [0.156, 0.124, 0.415],
         target: [0.156, 0.112, -0.02],
         fov: 44,
@@ -2374,7 +2370,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
       freenove_usb_otg: { short: 'USB-OTG · Amber', color: '#f59e0b' },
       freenove_camera: { short: 'Camera · GC0308/OV2640', color: '#38bdf8' },
       sg90_servo: { short: 'SG90 · 550–2450 µs', color: '#3b82f6' },
-      leaf_shoe: { short: 'PETG Leaf Shoe', color: '#14b8a6' },
+      leaf_shoe: { short: 'PETG leaf shoe', color: '#14b8a6' },
       touch_id: { short: 'Touch ID · Power', color: '#e2e8f0' },
     };
 
@@ -2428,7 +2424,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-      loadingOverlay.innerHTML = `<span>${reason}</span><a href="#wiring">Jump to 2D Wiring &amp; Dual-USB Diagrams ↓</a>`;
+      loadingOverlay.innerHTML = `<span>${reason}</span><a href="#wiring">Skip to 2D wiring diagrams</a>`;
       loadingOverlay.classList.remove('hidden');
     }
 
@@ -2442,7 +2438,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
       });
     } catch (err) {
       console.error('WebGL init failed:', err);
-      show3DFallback('3D viewer unavailable (WebGL is disabled or unsupported).');
+      show3DFallback('3D viewer unavailable (WebGL disabled or unsupported).');
       throw err;
     }
 
@@ -2725,7 +2721,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
       selectedHotspotKey = key;
       hotspotButtons.forEach((v, k) => v.btn.classList.toggle('selected', k === key));
       tooltipTitle.textContent = entry.info.label;
-      tooltipDetail.textContent = ` — ${entry.info.detail}`;
+      tooltipDetail.textContent = `: ${entry.info.detail.replace(/\s*\u2014\s*/g, ', ')}`;
       // Smoothly orbit toward hotspot while keeping a clear offset
       const t = entry.worldPos.clone();
       const dir = camera.position.clone().sub(controls.target).normalize();
@@ -2857,7 +2853,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
           loader.parse(buf, '', onLoadedGLTF, (err) => {
             console.error('GLTF parse error, falling back to URL:', err);
             loader.load('./assets/rig_scene.glb', onLoadedGLTF, undefined, (e2) => {
-              show3DFallback('Failed to load 3D scene.');
+              show3DFallback('Could not load 3D scene.');
               console.error(e2);
             });
           });
@@ -2867,7 +2863,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
         }
       }
       loader.load('./assets/rig_scene.glb', onLoadedGLTF, undefined, (err) => {
-        show3DFallback('Failed to load 3D scene.');
+        show3DFallback('Could not load 3D scene.');
         console.error(err);
       });
     }
@@ -3030,7 +3026,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
       if (!window.__3D_BOOTED__) {
         const overlay = document.getElementById('loading-overlay');
         if (overlay && !overlay.classList.contains('hidden')) {
-          overlay.innerHTML = '<span>3D viewer could not load (CDN unreachable or WebGL disabled).</span><a href="#wiring">Jump to 2D Wiring &amp; Dual-USB Diagrams ↓</a>';
+          overlay.innerHTML = '<span>3D viewer did not load (CDN unreachable or WebGL disabled).</span><a href="#wiring">Skip to 2D wiring diagrams</a>';
         }
       }
     }, 8000);
