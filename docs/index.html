@@ -171,7 +171,10 @@
       align-items: center;
       gap: 2px;
       min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .nav-links::-webkit-scrollbar { display: none; }
     .nav-links a {
       color: var(--ink-muted);
       font-size: var(--fs-2);
@@ -1312,6 +1315,7 @@
       </div>
       <nav class="nav-links" aria-label="Guide sections">
         <a href="#explorer">3D explorer</a>
+        <a href="./assemble.html">Assembly</a>
         <a href="#wiring">Wiring</a>
         <a href="#quickstart">Quick start</a>
         <a href="#commands">CLI reference</a>
@@ -2303,6 +2307,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
     <footer>
       <div>Finger Robot V4.1b · Freenove ESP32-S3 remote boot rig · MIT License</div>
       <div class="footer-links">
+        <a href="./assemble.html">Assembly</a>
         <a href="https://github.com/sapoepsilon/finger-robot" target="_blank" rel="noopener">GitHub repo</a>
         <a href="https://github.com/sapoepsilon/finger-robot/tree/main/hardware/v4.1b/stls" target="_blank" rel="noopener">hardware/v4.1b/stls/</a>
         <a href="./assets/rig_scene.glb" download="rig_scene.glb">assets/rig_scene.glb</a>

@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Finger Robot V4.1b: 3D assembly guide</title>
+<meta name="description" content="Interactive 9-step 3D assembly guide for the Freenove ESP32-S3 Finger Robot V4.1b." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f17'/%3E%3Ccircle cx='11' cy='16' r='5' fill='%23009E73'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%23E69F00'/%3E%3C/svg%3E" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #111827;
+    --surface-2: #182235;
+    --surface-3: #1f2b40;
+    --border: rgba(148, 163, 184, 0.22);
+    --border-strong: rgba(148, 163, 184, 0.42);
+    --text: #f1f5f9;
+    --text-muted: #a3b3c9;
+    --accent: #38bdf8;
+    --accent-ink: #04131f;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --warn-bg: rgba(245, 158, 11, 0.13);
+    --warn-border: rgba(245, 158, 11, 0.48);
+    --warn-text: #fde68a;
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.15);
+    --danger: #fca5a5;
+    --danger-soft: rgba(248, 113, 113, 0.16);
+    --amber: #E69F00;
+    --amber-text: #fbbf24;
+    --teal: #009E73;
+    --teal-text: #34d399;
+    --installed-slate: #6e7785;
+    --canvas-bg: radial-gradient(circle at 45% 40%, #172033 0%, #090d14 100%);
+    --hud-bg: rgba(15, 23, 42, 0.90);
+    --pill-bg: rgba(11, 15, 23, 0.92);
+    --pill-text: #f8fafc;
+    --pill-sub: #cbd5e1;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #e2e8f0;
+    --border: rgba(15, 23, 42, 0.15);
+    --border-strong: rgba(15, 23, 42, 0.28);
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #0369a1;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(3, 105, 161, 0.11);
+    --warn-bg: rgba(245, 158, 11, 0.16);
+    --warn-border: rgba(180, 83, 9, 0.48);
+    --warn-text: #713f12;
+    --ok: #047857;
+    --ok-soft: rgba(4, 120, 87, 0.12);
+    --danger: #b91c1c;
+    --danger-soft: rgba(185, 28, 28, 0.11);
+    --amber-text: #92400e;
+    --teal-text: #047857;
+    --installed-slate: #94a3b8;
+    --canvas-bg: radial-gradient(circle at 45% 40%, #f1f5f9 0%, #dce4ef 100%);
+    --hud-bg: rgba(255, 255, 255, 0.93);
+    --pill-bg: rgba(255, 255, 255, 0.95);
+    --pill-text: #0f172a;
+    --pill-sub: #475569;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: var(--sans); font-size: 13px; line-height: 1.45;
+    background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: 12px; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .app {
+    display: flex; width: 100vw; height: 100vh; overflow: hidden;
+  }
+
+  /* LEFT: 65% 3D VIEWPORT */
+  .viewport-pane {
+    position: relative; flex: 0 0 65%; height: 100%;
+    background: var(--canvas-bg); overflow: hidden;
+  }
+  #canvasWrap {
+    width: 100%; height: 100%; position: relative;
+  }
+  #canvasWrap canvas {
+    display: block; width: 100%; height: 100%; cursor: grab;
+  }
+  #canvasWrap canvas:active { cursor: grabbing; }
+
+  .loading-overlay {
+    position: absolute; inset: 0; z-index: 25;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 24px; text-align: center;
+    background: rgba(11, 15, 23, 0.94); color: #f1f5f9;
+    font-size: 13px; font-family: var(--mono);
+  }
+  .loading-overlay.hidden { display: none; }
+  .loading-overlay a { color: #38bdf8; font-weight: 700; text-decoration: underline; }
+
+  /* 3D Callout Overlay */
+  #calloutLayer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden;
+  }
+  #calloutSvg {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .callout-pill {
+    position: absolute; top: 0; left: 0; pointer-events: auto; cursor: pointer;
+    appearance: none; font-family: var(--sans);
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--pill-bg); color: var(--pill-text);
+    border: 1.5px solid var(--border-strong); border-radius: 999px;
+    padding: 4px 10px; font-size: 12px; font-weight: 700; line-height: 1.2;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    white-space: nowrap; transform: translate3d(0, 0, 0);
+  }
+  .callout-pill.compact { padding: 3px 9px; font-size: 12px; gap: 5px; }
+  .callout-pill:hover { filter: brightness(1.08); }
+  .callout-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(15, 23, 42, 0.35);
+  }
+  .callout-sub { font-weight: 500; font-size: 12px; color: var(--pill-sub); }
+
+  /* Top-left HUD */
+  .hud-top-left {
+    position: absolute; top: 14px; left: 14px; z-index: 10;
+    display: flex; flex-direction: column; gap: 8px;
+    max-width: min(560px, calc(100% - 28px));
+    pointer-events: none;
+  }
+  .hud-card {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; box-shadow: var(--shadow);
+  }
+  .brand-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .step-tag {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .hud-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .hud-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .hud-legend {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; color: var(--text-muted); margin-top: 6px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .leg-dot {
+    width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(15, 23, 42, 0.3);
+  }
+  .part-focus-chip {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; padding: 7px 11px;
+  }
+  .part-focus-chip.show { display: inline-flex; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* Top-right Telemetry HUD */
+  .hud-top-right {
+    position: absolute; top: 14px; right: 14px; z-index: 10;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    pointer-events: none;
+  }
+  .hud-top-right > * { pointer-events: auto; }
+  .cam-test-panel {
+    display: none; flex-direction: column; gap: 7px; width: 256px;
+    padding: 10px 12px; font-size: 12px;
+  }
+  .cam-test-panel.show { display: flex; }
+  .tel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tel-title { font-size: 12px; font-weight: 700; color: var(--text); }
+  .tel-angle { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); }
+  .cam-test-panel input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .tel-mode { font-size: 12px; color: var(--text-muted); }
+  .telemetry-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tel-cell {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 6px; text-align: center;
+  }
+  .tel-val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); }
+  .tel-lbl { font-size: 12px; color: var(--text-muted); }
+  .state-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 12px; font-weight: 700;
+  }
+
+  /* Bottom Floating Bars */
+  .hud-bottom {
+    position: absolute; bottom: 14px; left: 14px; right: 14px; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; pointer-events: none;
+  }
+  .control-bar {
+    pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    background: var(--hud-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 6px 9px; box-shadow: var(--shadow);
+  }
+  .btn {
+    appearance: none; border: 1px solid var(--border-strong); background: var(--surface-2);
+    color: var(--text); font-family: var(--sans); font-size: 12px; font-weight: 600;
+    border-radius: 8px; padding: 5px 10px; cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  }
+  .btn.primary {
+    background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+  }
+  .btn.press-btn {
+    background: var(--warn-bg); color: var(--amber-text); border-color: var(--warn-border);
+  }
+  .btn.press-btn.active {
+    background: var(--amber); color: #0b0f17; border-color: var(--amber);
+  }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .slider-wrap {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+    color: var(--text-muted); padding: 0 4px; font-weight: 600;
+  }
+  .slider-wrap input[type="range"] {
+    width: 78px; accent-color: var(--accent); cursor: pointer;
+  }
+  #explodePct { font-family: var(--mono); font-size: 12px; min-width: 34px; text-align: right; color: var(--text); }
+
+  /* RIGHT: 35% SIDEBAR */
+  .sidebar {
+    flex: 1 1 35%; height: 100%; background: var(--surface);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column;
+    overflow: hidden; min-width: 340px;
+  }
+  .sidebar-header {
+    padding: 12px 16px 10px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .app-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+  .use-guide-link {
+    font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--accent);
+    white-space: nowrap;
+  }
+  .progress-pill {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--ok-soft); color: var(--ok); font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: var(--surface-2); padding: 4px; border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    appearance: none; border: none; background: transparent; color: var(--text-muted);
+    font-family: var(--sans); font-size: 12px; font-weight: 600;
+    padding: 6px 8px; border-radius: 7px; cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .tab-btn.active {
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  .tab-content {
+    flex: 1; overflow-y: auto; padding: 14px 16px 18px;
+    display: none; flex-direction: column; gap: 14px;
+  }
+  .tab-content.active { display: flex; }
+
+  /* Step Pills (1..9) */
+  .step-pills {
+    display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px;
+  }
+  .pill {
+    position: relative; border: 1px solid var(--border-strong); background: var(--surface-2);
+    color: var(--text-muted); font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 7px 0; border-radius: 8px; cursor: pointer; text-align: center;
+    transition: border-color 0.12s ease;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.active {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  }
+  .pill.done::after {
+    content: "✓"; position: absolute; top: 1px; right: 2px;
+    font-size: 12px; color: var(--ok); font-weight: 900; line-height: 1;
+  }
+  .pill.active.done::after { color: var(--accent-ink); }
+
+  .step-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .step-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .sec-label {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted);
+  }
+  .step-head h2 {
+    font-size: 17px; font-weight: 700; line-height: 1.25; margin-top: 2px; color: var(--text);
+  }
+  .check-label {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+    font-weight: 600; color: var(--text-muted); cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    padding: 5px 10px; border-radius: 8px; user-select: none; flex-shrink: 0;
+  }
+  .check-label input { accent-color: var(--ok); width: 15px; height: 15px; cursor: pointer; }
+  .check-label.checked { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+
+  .badge-section { display: flex; flex-direction: column; gap: 6px; }
+
+  .step-parts-list { display: flex; flex-direction: column; gap: 6px; }
+  .step-part-card {
+    appearance: none; width: 100%; text-align: left; font-family: var(--sans);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 10px; color: var(--text);
+    display: flex; flex-direction: column; gap: 3px;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .step-part-card.clickable { cursor: pointer; }
+  .step-part-card.clickable:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .part-card-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .part-card-name {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+    font-size: 13px; font-weight: 700; color: var(--text); min-width: 0;
+  }
+  .part-card-name .swatch { align-self: center; }
+  .part-card-stl {
+    font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .source-pill {
+    font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface-3); color: var(--text); white-space: nowrap; flex-shrink: 0;
+  }
+  .source-pill.printed { background: rgba(230, 159, 0, 0.16); color: var(--amber-text); }
+  .source-pill.petg { background: rgba(0, 158, 115, 0.16); color: var(--teal-text); }
+  .source-pill.built { background: var(--surface-3); color: var(--text-muted); }
+  .part-card-hint { font-size: 12px; color: var(--text-muted); line-height: 1.4; padding-left: 16px; }
+
+  .actions-list {
+    list-style: none; display: flex; flex-direction: column; gap: 7px;
+  }
+  .actions-list li {
+    display: flex; align-items: flex-start; gap: 9px;
+    font-size: 13px; line-height: 1.45; color: var(--text);
+  }
+  .act-num {
+    flex-shrink: 0; width: 21px; height: 21px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+
+  .ctx-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .vector-pill {
+    font-size: 12px; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .vector-pill-lbl {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--accent); white-space: nowrap;
+  }
+  .vector-pill span:last-child { font-weight: 600; text-align: right; }
+
+  .gotcha-box {
+    background: var(--warn-bg); border: 1px solid var(--warn-border);
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45;
+    color: var(--warn-text);
+  }
+  .gotcha-title {
+    font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    text-transform: uppercase; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .done-when-box {
+    background: var(--ok-soft); border: 1px solid var(--ok);
+    border-radius: 10px; padding: 9px 12px; font-size: 12.5px; line-height: 1.45;
+    color: var(--ok); display: flex; align-items: flex-start; gap: 7px;
+  }
+
+  /* Parts ID Tab */
+  .search-row { display: flex; gap: 6px; }
+  .search-input {
+    flex: 1; background: var(--surface-2); border: 1px solid var(--border-strong);
+    color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+  }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .parts-list { display: flex; flex-direction: column; gap: 8px; }
+  .part-row {
+    appearance: none; width: 100%; text-align: left; font-family: var(--sans);
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; cursor: pointer; color: var(--text);
+    transition: border-color 0.14s ease, background 0.14s ease;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .part-row:hover, .part-row.selected {
+    border-color: var(--accent); background: var(--accent-soft);
+  }
+  .part-row-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .part-name {
+    font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px;
+  }
+  .part-tag-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px;
+    font-family: var(--mono); font-size: 12px; font-weight: 800; color: #090d14;
+  }
+  .part-dims {
+    font-family: var(--mono); font-size: 12px; color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .part-desc { font-size: 12.5px; color: var(--text); line-height: 1.4; }
+  .part-giveaway { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+  /* BOM & Wiring Tab */
+  .info-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .info-card h3 { font-size: 14px; font-weight: 700; color: var(--text); }
+  table.wire-tbl {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+  }
+  table.wire-tbl th, table.wire-tbl td {
+    text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border);
+    vertical-align: top; color: var(--text);
+  }
+  table.wire-tbl th {
+    color: var(--text-muted); font-family: var(--mono); font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  table.wire-tbl tr:last-child td { border-bottom: none; }
+  .wire-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 5px; vertical-align: middle;
+    border: 1px solid rgba(15, 23, 42, 0.35);
+  }
+  .cal-list {
+    padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
+    font-size: 12.5px; line-height: 1.45; color: var(--text-muted);
+  }
+  .cal-list strong { color: var(--text); }
+  code.inline {
+    font-family: var(--mono); font-size: 12px;
+    background: var(--surface-3); padding: 1px 5px; border-radius: 4px; color: var(--accent);
+  }
+  .cmd-snippet {
+    font-family: var(--mono); font-size: 12px; line-height: 1.5;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; overflow-x: auto;
+  }
+
+  /* Fixed Footer */
+  .nav-footer {
+    padding: 10px 16px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface); flex-shrink: 0;
+  }
+  .nav-footer .btn { padding: 7px 14px; font-size: 13px; }
+  #footerCounter {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    color: var(--text-muted); font-variant-numeric: tabular-nums;
+  }
+
+  /* Mobile Stacked Layout (<= 960px) */
+  @media (max-width: 960px) {
+    .app { flex-direction: column; }
+    .viewport-pane { flex: none; width: 100%; height: 48vh; }
+    .sidebar {
+      flex: none; width: 100%; height: 52vh; min-width: 0;
+      border-left: none; border-top: 1px solid var(--border);
+    }
+    .hud-top-left { top: 8px; left: 8px; max-width: calc(100% - 16px); }
+    .hud-top-left .hud-card { padding: 6px 10px; }
+    .hud-title { font-size: 13px; }
+    .hud-sub, .hud-legend { display: none; }
+    .hud-top-right { top: 8px; right: 8px; }
+    .cam-test-panel { width: 215px; padding: 7px 9px; gap: 5px; }
+    .telemetry-grid { gap: 4px; }
+    .tel-cell { padding: 3px 4px; }
+    .hud-bottom { bottom: 6px; left: 6px; right: 6px; gap: 5px; }
+    .control-bar {
+      padding: 4px 6px; gap: 4px; max-width: 100%; overflow-x: auto; flex-wrap: nowrap;
+    }
+    .control-bar .btn { padding: 4px 8px; font-size: 12px; }
+    .sidebar-header { padding: 8px 12px; gap: 7px; }
+    .tab-content { padding: 10px 12px 14px; }
+    .nav-footer { padding: 8px 12px; }
+    .callout-sub { display: none; }
+    .viewport-pane:has(.cam-test-panel.show) .hud-top-left .hud-title { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- LEFT: 65% 3D STUDIO VIEWPORT -->
+  <section class="viewport-pane" aria-label="Interactive 3D assembly viewport">
+    <div id="canvasWrap"></div>
+    <div id="calloutLayer">
+      <svg id="calloutSvg" aria-hidden="true"></svg>
+      <div id="calloutPills"></div>
+    </div>
+
+    <div class="hud-top-left">
+      <div class="hud-card">
+        <div class="brand-row">
+          <span class="step-tag" id="hudStepTag">STEP 1 / 9</span>
+          <h1 class="hud-title" id="hudStepTitle">Sort all 8 printed parts &amp; hardware</h1>
+        </div>
+        <div class="hud-sub" id="hudHandedness">
+          Sitting at laptop: RIGHT = Power button side · SCREEN = behind · YOU = front
+        </div>
+        <div class="hud-legend" aria-label="Color key">
+          <span class="leg-item"><span class="leg-dot" style="background:#E69F00"></span>Adding now</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#009E73"></span>PETG / Secondary</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--installed-slate)"></span>Installed</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>Focus</span>
+        </div>
+      </div>
+      <div class="hud-card part-focus-chip" id="partFocusChip">
+        <span class="swatch" id="focusSwatch"></span>
+        <strong id="focusName"></strong>
+        <span id="focusMeta" style="color:var(--text-muted)"></span>
+        <button type="button" class="btn" id="clearFocusBtn" style="padding:2px 8px">Clear</button>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-card cam-test-panel" id="camTestPanel" aria-label="Servo press telemetry">
+        <div class="tel-head">
+          <span class="tel-title">Servo press motion</span>
+          <span class="tel-angle" id="camAngleBadge">90° Rest</span>
+        </div>
+        <input type="range" id="camAngleSlider" min="5" max="90" value="90" step="1" aria-label="Servo press angle in degrees" />
+        <div class="tel-mode" id="camModeNote">Off laptop · dry-run preview</div>
+        <div class="telemetry-grid">
+          <div class="tel-cell"><div class="tel-val" id="telPulse">550 µs</div><div class="tel-lbl">Pulse</div></div>
+          <div class="tel-cell"><div class="tel-val" id="telAngleVal">90°</div><div class="tel-lbl">Angle</div></div>
+          <div class="tel-cell"><div class="tel-val"><span class="state-badge" id="telState">REST</span></div><div class="tel-lbl">State</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="control-bar" id="presetBar" role="group" aria-label="Camera view presets">
+        <button type="button" class="btn primary active" data-preset="step" aria-pressed="true">Step View</button>
+        <button type="button" class="btn" data-preset="topdown" aria-pressed="false">Top-Down</button>
+        <button type="button" class="btn" data-preset="presser" aria-pressed="false">Presser</button>
+        <button type="button" class="btn" data-preset="camera" aria-pressed="false">Camera Stand</button>
+        <button type="button" class="btn" data-preset="full" aria-pressed="false">Full Rig</button>
+      </div>
+      <div class="control-bar" role="group" aria-label="Viewport tools">
+        <button type="button" class="btn primary" id="replayBtn" title="Replay step insertion animation">↻ Replay</button>
+        <button type="button" class="btn press-btn" id="testPressBtn" style="display:none" aria-pressed="false">Simulate Press</button>
+        <label class="slider-wrap">
+          <span>Explode</span>
+          <input type="range" id="explodeSlider" min="0" max="100" value="0" aria-label="Explode view percentage" />
+          <span id="explodePct">0%</span>
+        </label>
+        <button type="button" class="btn" id="toggleLaptopBtn" aria-pressed="false">Laptop</button>
+        <button type="button" class="btn" id="toggleXrayBtn" aria-pressed="false">See-Through</button>
+        <button type="button" class="btn" id="toggleFovBtn" aria-pressed="false" style="display:none">FOV Cone</button>
+        <button type="button" class="btn" id="themeBtn" aria-label="Toggle light or dark theme">Light</button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+      <span>Loading V4.1b 3D assembly...</span>
+    </div>
+  </section>
+
+  <!-- RIGHT: 35% SIDEBAR -->
+  <aside class="sidebar" aria-label="Assembly steps, parts catalog, and wiring reference">
+    <div class="sidebar-header">
+      <div class="header-top">
+        <div class="header-brand">
+          <div class="app-title">Finger Robot V4.1b</div>
+          <a class="use-guide-link" href="./index.html">Use guide</a>
+        </div>
+        <div class="progress-pill" id="progressPill">0 / 9 done</div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Guide tabs">
+        <button type="button" class="tab-btn active" id="tabBtn-steps" role="tab" aria-selected="true" aria-controls="tab-steps" tabindex="0" data-tab="steps">Steps 1–9</button>
+        <button type="button" class="tab-btn" id="tabBtn-parts" role="tab" aria-selected="false" aria-controls="tab-parts" tabindex="-1" data-tab="parts">Parts ID</button>
+        <button type="button" class="tab-btn" id="tabBtn-wiring" role="tab" aria-selected="false" aria-controls="tab-wiring" tabindex="-1" data-tab="wiring">BOM &amp; Wiring</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: STEPS 1-9 -->
+    <div class="tab-content active" id="tab-steps" role="tabpanel" aria-labelledby="tabBtn-steps" tabindex="0">
+      <div class="step-pills" id="stepPills" role="group" aria-label="Jump to step"></div>
+
+      <div class="step-card">
+        <div class="step-head">
+          <div>
+            <div class="sec-label" id="stepGroupLabel">STEP 1 OF 9 · PREP</div>
+            <h2 id="stepTitle">Sort all 8 printed parts &amp; hardware</h2>
+          </div>
+          <label class="check-label" id="stepCheckLabel">
+            <input type="checkbox" id="stepDoneCheck" />
+            <span>Done</span>
+          </label>
+        </div>
+
+        <div class="badge-section">
+          <div class="sec-label">Parts for this step</div>
+          <div class="step-parts-list" id="stepPartsList"></div>
+        </div>
+
+        <div class="badge-section">
+          <div class="sec-label">What to do</div>
+          <ol class="actions-list" id="actionsList"></ol>
+        </div>
+
+        <div class="ctx-controls" id="ctxControls"></div>
+
+        <div class="vector-pill">
+          <span class="vector-pill-lbl">Fit direction</span>
+          <span id="vectorLabel">Lay flat on bench mat</span>
+        </div>
+
+        <div class="gotcha-box" id="gotchaBox">
+          <div class="gotcha-title">
+            <svg width="15" height="14" viewBox="0 0 24 22" style="flex-shrink:0" aria-hidden="true">
+              <polygon points="12,1 23,21 1,21" fill="#F0E442" stroke="#111827" stroke-width="2" />
+              <text x="12" y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#111827">!</text>
+            </svg>
+            <span id="gotchaTitleText">STOP &amp; CHECK</span>
+          </div>
+          <div id="gotchaText"></div>
+        </div>
+
+        <div class="done-when-box">
+          <span aria-hidden="true">✓</span>
+          <div><strong>Done when:</strong> <span id="doneWhenText"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PARTS ID -->
+    <div class="tab-content" id="tab-parts" role="tabpanel" aria-labelledby="tabBtn-parts" tabindex="0">
+      <div class="search-row">
+        <input type="text" class="search-input" id="partsSearch" placeholder="Filter 8 STLs (e.g. stand, slider, PETG, keeper)..." aria-label="Search printed parts" />
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter parts by assembly side">
+        <button type="button" class="btn active" data-group="All" aria-pressed="true">All (8)</button>
+        <button type="button" class="btn" data-group="Presser" aria-pressed="false">Presser (A–E)</button>
+        <button type="button" class="btn" data-group="Camera" aria-pressed="false">Camera (I–K)</button>
+      </div>
+      <div class="parts-list" id="partsList"></div>
+    </div>
+
+    <!-- TAB 3: BOM & WIRING -->
+    <div class="tab-content" id="tab-wiring" role="tabpanel" aria-labelledby="tabBtn-wiring" tabindex="0">
+      <div class="info-card">
+        <h3>Non-printed hardware BOM</h3>
+        <table class="wire-tbl">
+          <thead><tr><th>Qty</th><th>Item</th><th>Where it goes</th></tr></thead>
+          <tbody>
+            <tr><td>2×</td><td><strong>M2.2 × 8 mm</strong> screws</td><td>SG90 mounting ears into <code class="inline">carriage</code> (Step 2)</td></tr>
+            <tr><td>2×</td><td><strong>M2 × 8 mm</strong> screws</td><td>Y then X dovetail lock on <code class="inline">slider</code> and <code class="inline">carriage</code> (Step 5)</td></tr>
+            <tr><td>5×</td><td><strong>2.5 mm</strong> nylon zip ties</td><td>Carriage tab, horn cam, left anti-lift tunnel (150 mm), rear V-saddles, right ear</td></tr>
+            <tr><td>1×</td><td><strong>SG90 9g</strong> micro servo</td><td>With white single-arm horn and short center spline screw (Steps 2–3)</td></tr>
+            <tr><td>1×</td><td><strong>Freenove FNK0085</strong></td><td>ESP32-S3-WROOM CAM with CSI camera ribbon attached (Steps 6–9)</td></tr>
+            <tr><td>3×</td><td><strong>500 mm</strong> M-F jumpers</td><td>Brown, Red, Orange wires from SG90 plug to FNK0085 header (Step 8)</td></tr>
+            <tr><td>2×</td><td>Narrow data <strong>USB-C</strong></td><td>Boot <= 12.35 × 6.5 mm: left <code class="inline">UART</code> (host) + right <code class="inline">OTG</code> (target TB4)</td></tr>
+            <tr><td>Opt</td><td><strong>470 µF</strong> capacitor</td><td>Across <code class="inline">5V</code> (+) and <code class="inline">GND</code> (-) if host port sags on servo inrush</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-card">
+        <h3>Pin-to-pin wiring (pins facing you, USB-C down)</h3>
+        <table class="wire-tbl">
+          <thead><tr><th>From</th><th>Color / Cable</th><th>FNK0085 pin / port</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>SG90 darkest</td>
+              <td><span class="wire-dot" style="background:#7c4a2d"></span>Brown M-F</td>
+              <td><code class="inline">GND</code>, bottom-left header pin</td>
+            </tr>
+            <tr>
+              <td>SG90 middle</td>
+              <td><span class="wire-dot" style="background:#ef4444"></span>Red M-F</td>
+              <td><code class="inline">5V</code>, bottom-right header pin (never <code class="inline">3V3</code>)</td>
+            </tr>
+            <tr>
+              <td>SG90 lightest</td>
+              <td><span class="wire-dot" style="background:#f97316"></span>Orange M-F</td>
+              <td><code class="inline">GPIO 14</code>, right row, 1 pin above <code class="inline">5V</code></td>
+            </tr>
+            <tr>
+              <td>Controller host</td>
+              <td><span class="wire-dot" style="background:#06b6d4"></span>Data USB-C</td>
+              <td>Left <code class="inline">UART</code> port (115200 serial + continuous 5 V)</td>
+            </tr>
+            <tr>
+              <td>Target MacBook</td>
+              <td><span class="wire-dot" style="background:#f59e0b"></span>Data USB-C</td>
+              <td>Right <code class="inline">OTG</code> port to MacBook TB4 (USB HID)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-card">
+        <h3>VBUS safety check</h3>
+        <ol class="cal-list">
+          <li>Keep <code class="inline">UART</code> powered from your controller host or a 5 V / 2 A+ wall brick because target laptop ports drop to 0 V when off or rebooting.</li>
+          <li>Check your FNK0085 schematic or probe for VBUS backfeed between <code class="inline">UART</code> and <code class="inline">OTG</code> before connecting two powered hosts together.</li>
+          <li>If backfeed occurs or a host flags USB over-current, put a VBUS-blocking data-only adapter on <code class="inline">OTG</code>.</li>
+        </ol>
+      </div>
+
+      <div class="info-card">
+        <h3>Flash &amp; CLI verification</h3>
+        <p style="font-size:12.5px;color:var(--text-muted)">
+          Full flashing steps, <code class="inline">rig()</code> shell wrapper, and 1TR recovery runbook live in the <a href="./index.html">Use guide</a> and <a href="https://github.com/sapoepsilon/finger-robot/tree/main/hardware/v4.1b/stls" target="_blank" rel="noopener">hardware/v4.1b/stls/</a>.
+        </p>
+        <pre class="cmd-snippet">./firmware/flash.sh
+rig status
+rig snap --out /tmp/screen.jpg
+rig hid status
+rig rest && rig move 900 && rig move 1400 && rig rest</pre>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button type="button" class="btn" id="prevBtn">← Prev</button>
+      <span id="footerCounter">Step 1 of 9</span>
+      <button type="button" class="btn primary" id="nextBtn">Next →</button>
+    </div>
+  </aside>
+</div>
+
+<script src="./assets/scene-data.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+window.__ASSEMBLE_3D_BOOTED__ = true;
+
+const META = window.RIG_META || {};
+const STORAGE_KEY = 'finger-robot-v41b-assemble-steps';
+
+// Authoritative 8 V4.1b printed parts (measured directly from hardware/v4.1b/stls/*.stl)
+const PARTS_CATALOG = [
+  {
+    id: 'stand',
+    tag: 'A',
+    name: 'Base Stand',
+    stl: 'stand.stl',
+    group: 'Presser',
+    material: 'PLA',
+    bboxMm: [83.5, 70.0, 20.1],
+    massG: 18.6,
+    color: '#E69F00',
+    looksLike: '5-point U-fork base plate with indexed Y ticks and tall upright rail.',
+    cue: 'Fork wraps the rear-right rubber foot; upright rail stays outside the laptop edge.'
+  },
+  {
+    id: 'slider',
+    tag: 'B',
+    name: 'Alignment Block',
+    stl: 'slider.stl',
+    group: 'Presser',
+    material: 'PLA',
+    bboxMm: [35.8, 20.0, 11.3],
+    massG: 3.4,
+    color: '#E69F00',
+    looksLike: 'Compact block with crossed X/Y dovetail channels, indexed X ticks, and side lock ear.',
+    cue: 'Side ear carries the M2 Y-lock screw hole; aligns X = 0 and Y = +3 (3.6 mm).'
+  },
+  {
+    id: 'carriage',
+    tag: 'C',
+    name: 'Servo Bracket',
+    stl: 'carriage.stl',
+    group: 'Presser',
+    material: 'PLA',
+    bboxMm: [58.5, 73.5, 19.5],
+    massG: 18.3,
+    color: '#E69F00',
+    looksLike: 'Open SG90 cradle with crossed roof sight grooves, pre-BDC hard stop, and rear tie tab.',
+    cue: 'Crossed roof grooves align directly over Touch ID; underside two-slot tab holds the servo ribbon.'
+  },
+  {
+    id: 'horn_cam',
+    tag: 'D',
+    name: 'Cam Wheel',
+    stl: 'horn_cam.stl',
+    group: 'Presser',
+    material: 'PLA',
+    bboxMm: [16.2, 26.6, 9.8],
+    massG: 1.7,
+    color: '#E69F00',
+    looksLike: 'Smallest presser piece with round eccentric lobe, Ø5 mm center hole, and horn pocket.',
+    cue: 'Flat outer back holds the zip-tie lock head; Ø5 mm hole clears the center spline screw.'
+  },
+  {
+    id: 'leaf_shoe',
+    tag: 'E',
+    name: 'Spring Arm',
+    stl: 'leaf_shoe.stl',
+    group: 'Presser',
+    material: 'PETG (required)',
+    bboxMm: [19.8, 65.2, 13.5],
+    massG: 5.0,
+    color: '#009E73',
+    looksLike: 'Thin U-loop rocker arm with cam land and angled 9 × 9.5 mm Touch ID tip pad.',
+    cue: 'Printed in PETG so powered holds never creep; caps key force around 3 N.'
+  },
+  {
+    id: 'cam_base',
+    tag: 'I',
+    name: 'Camera Base',
+    stl: 'cam_base.stl',
+    group: 'Camera',
+    material: 'PLA (35% gyroid)',
+    bboxMm: [125.0, 100.0, 66.4],
+    massG: 65.2,
+    color: '#E69F00',
+    looksLike: 'Weighted 125 × 100 mm desk stand with 5° rail sockets, left tunnel, and twin V-saddles.',
+    cue: 'Two V-saddles on the laptop-facing edge tie down UART (left) and OTG (right) USB-C cables.'
+  },
+  {
+    id: 'freenove_holder_v4b',
+    tag: 'J',
+    name: 'Board Holder',
+    stl: 'freenove_holder_v4b.stl',
+    group: 'Camera',
+    material: 'PLA',
+    bboxMm: [49.0, 77.0, 8.4],
+    massG: 11.0,
+    color: '#E69F00',
+    looksLike: 'Open carrier frame with upper hooks, rear passive clearance, and right-ear tie slots.',
+    cue: 'Clears USB-C solder lugs and rear passives; left rail locks in cam_base anti-lift tunnel.'
+  },
+  {
+    id: 'usb_keeper_v4b',
+    tag: 'K',
+    name: 'USB Keeper',
+    stl: 'usb_keeper_v4b.stl',
+    group: 'Camera',
+    material: 'PLA',
+    bboxMm: [38.0, 11.6, 6.6],
+    massG: 1.4,
+    color: '#E69F00',
+    looksLike: 'Compact 38 mm snap-in retention bar with two small orientation tabs.',
+    cue: 'Drops in from the pin side across the USB-C end with small tabs pointing up toward the antenna.'
+  }
+];
+const PARTS_BY_ID = Object.fromEntries(PARTS_CATALOG.map(p => [p.id, p]));
+
+const STEPS = [
+  {
+    n: 1,
+    group: 'Prep',
+    title: 'Sort all 8 printed parts & hardware',
+    activePrimary: ['stand', 'slider', 'carriage', 'horn_cam', 'cam_base', 'freenove_holder_v4b', 'usb_keeper_v4b'],
+    activeSecondary: ['leaf_shoe'],
+    partsCards: [
+      { name: '7× PLA printed parts', stl: 'A, B, C, D, I, J, K', source: 'Printed PLA', kind: 'printed', color: '#E69F00', hint: 'stand, slider, carriage, horn_cam, cam_base, freenove_holder_v4b, usb_keeper_v4b.' },
+      { name: '[E] Spring Arm', stl: 'leaf_shoe.stl', source: 'Printed PETG', kind: 'petg', color: '#009E73', hint: 'PETG required for powered use.', focusId: 'leaf_shoe' },
+      { name: 'Fasteners & ties', stl: '4 screws + 5 ties', source: 'Hardware', kind: 'built', color: '#cbd5e1', hint: '2× M2.2 × 8 mm, 2× M2 × 8 mm, 5× 2.5 mm zip ties (incl. 150 mm tunnel tie).' },
+      { name: 'Electronics & cables', stl: 'SG90 + FNK0085 + 2× USB-C', source: 'Hardware', kind: 'built', color: '#16a34a', hint: 'SG90 servo, FNK0085 board, 3× 500 mm M-F jumpers, 2 narrow data USB-C cables.' }
+    ],
+    actions: [
+      'Lay out all 7 PLA prints and the 1 PETG leaf_shoe on a clear bench mat.',
+      'Check fastener counts: 2× M2.2 × 8 mm ear screws, 2× M2 × 8 mm lock screws, and 5× 2.5 mm zip ties.',
+      'Verify SG90 9g servo, white single-arm horn, spline screw, FNK0085 board, and 3× 500 mm jumpers.',
+      'Check both data USB-C cables measure <= 12.35 × 6.5 mm at the plug boot.'
+    ],
+    fitDir: 'Lay flat on bench mat',
+    stop: 'Confirm leaf_shoe.stl is PETG, not PLA. Charge-only or oversized USB-C plugs will fail in Step 7.',
+    doneWhen: 'All 8 printed parts, 4 screws, 5 ties, SG90, FNK0085, and both narrow data USB-C cables are sorted.',
+    camPos: [0.165, 0.49, 0.54],
+    camTarget: [0.165, 0.01, 0.165],
+    hideLaptopDefault: true,
+    labels: [
+      { id: 's1_a', title: '[A] stand', color: '#E69F00', partId: 'stand', anchor: 'part:stand:top', pref: [0, -24] },
+      { id: 's1_b', title: '[B] slider', color: '#E69F00', partId: 'slider', anchor: 'part:slider:top', pref: [0, -24] },
+      { id: 's1_c', title: '[C] carriage', color: '#E69F00', partId: 'carriage', anchor: 'part:carriage:top', pref: [0, -24] },
+      { id: 's1_d', title: '[D] horn_cam', color: '#E69F00', partId: 'horn_cam', anchor: 'part:horn_cam:top', pref: [0, -24] },
+      { id: 's1_e', title: '[E] leaf_shoe (PETG)', color: '#009E73', partId: 'leaf_shoe', anchor: 'part:leaf_shoe:top', pref: [0, -24] },
+      { id: 's1_i', title: '[I] cam_base', color: '#E69F00', partId: 'cam_base', anchor: 'part:cam_base:top', pref: [0, -28] },
+      { id: 's1_j', title: '[J] freenove_holder_v4b', color: '#E69F00', partId: 'freenove_holder_v4b', anchor: 'part:freenove_holder_v4b:top', pref: [0, -24] },
+      { id: 's1_k', title: '[K] usb_keeper_v4b', color: '#E69F00', partId: 'usb_keeper_v4b', anchor: 'part:usb_keeper_v4b:top', pref: [0, -24] }
+    ]
+  },
+  {
+    n: 2,
+    group: 'Presser',
+    title: 'Mount SG90 in carriage',
+    activePrimary: ['carriage'],
+    activeSecondary: [],
+    partsCards: [
+      { name: '[C] Servo Bracket', stl: 'carriage.stl', source: 'Printed PLA', kind: 'printed', color: '#E69F00', hint: 'Crossed sight grooves on top, open servo bay below.', focusId: 'carriage' },
+      { name: 'SG90 9g servo', stl: '2× M2.2 × 8 mm', source: 'Hardware', kind: 'built', color: '#2563eb', hint: 'Insert from below with white gear shaft pointing left.' },
+      { name: '1× 2.5 mm zip tie', stl: 'nylon tie', source: 'Hardware', kind: 'built', color: '#cbd5e1', hint: 'Straps servo ribbon under the rear two-slot tab.' }
+    ],
+    actions: [
+      'Hold carriage with the crossed sight grooves facing up.',
+      'Push the SG90 up from below with the output spline pointing left.',
+      'Drive 2× M2.2 × 8 mm ear screws from the right until both flanges seat snug.',
+      'Loop 1× 2.5 mm zip tie around the servo ribbon through the underside two-slot tab with the lock head on top.'
+    ],
+    fitDir: 'SG90 up from below (shaft left) · 2× M2.2 right to left',
+    stop: 'Stop turning as soon as the ear screws seat so you do not strip the PLA. Leave the white horn off until Step 3.',
+    doneWhen: 'SG90 sits tight with shaft left, both M2.2 × 8 mm screws snug, and ribbon tie locked on top.',
+    camPos: [0.385, 0.075, 0.125],
+    camTarget: [0.304, 0.033, 0.042],
+    hideLaptopDefault: true,
+    labels: [
+      { id: 's2_c', title: '[C] carriage', sub: 'Grooves on top', color: '#E69F00', partId: 'carriage', anchor: 'world:0.305,0.044,0.025', pref: [-60, -48] },
+      { id: 's2_sg', title: 'SG90 servo', sub: 'Up from below', color: '#38bdf8', anchor: 'world:0.303,0.032,0.043', pref: [72, 24] },
+      { id: 's2_sc', title: '2× M2.2 × 8 mm', sub: 'Right to left', color: '#cbd5e1', anchor: 'world:0.299,0.033,0.052', pref: [84, -36] },
+      { id: 's2_tie', title: 'Ribbon zip tie', sub: 'Head on top', color: '#34d399', anchor: 'world:0.313,0.042,0.069', pref: [60, 56] }
+    ]
+  },
+  {
+    n: 3,
+    group: 'Presser',
+    title: 'Home servo & strap horn_cam',
+    activePrimary: ['horn_cam'],
+    activeSecondary: [],
+    partsCards: [
+      { name: '[D] Cam Wheel', stl: 'horn_cam.stl', source: 'Printed PLA', kind: 'printed', color: '#E69F00', hint: 'Open horn pocket, Ø5 mm access hole, Ø8 mm screen-side lobe.', focusId: 'horn_cam' },
+      { name: 'Single-arm horn + screw', stl: 'SG90 kit', source: 'Hardware', kind: 'built', color: '#f8fafc', hint: 'Seat horn straight up; drive stock center screw through Ø5 mm hole.' },
+      { name: '1× 2.5 mm zip tie', stl: 'nylon tie', source: 'Hardware', kind: 'built', color: '#cbd5e1', hint: 'Straps horn into horn_cam with lock head on outer flat back.' }
+    ],
+    actions: [
+      'Home the SG90 off-laptop with rig rest (550 µs / 90°) before pressing the horn onto the spline.',
+      'Seat the white single-arm horn into horn_cam with the arm pointing straight up and lobe toward the screen.',
+      'Strap horn_cam with a 2.5 mm zip tie, putting the lock head on the outer flat back, then trim flush.',
+      'Press the strapped horn onto the spline left to right and fasten the stock center screw through the Ø5 mm hole.'
+    ],
+    fitDir: 'Horn straight up, lobe toward screen · Press left to right',
+    stop: 'Run rig rest (550 µs) off-laptop before seating the horn. Never force-turn the SG90 gear train by hand.',
+    doneWhen: 'Horn points up at 90°, lobe faces screen, tie lock head sits on outer flat back, and center screw is snug.',
+    camPos: [0.214, 0.068, 0.095],
+    camTarget: [0.288, 0.036, 0.042],
+    hideLaptopDefault: true,
+    labels: [
+      { id: 's3_d', title: '[D] horn_cam', sub: 'Lobe toward screen', color: '#E69F00', partId: 'horn_cam', anchor: 'world:0.284,0.048,0.036', pref: [-74, -46] },
+      { id: 's3_tie', title: 'Horn zip tie', sub: 'Lock on flat back', color: '#34d399', anchor: 'world:0.280,0.042,0.043', pref: [-84, 34] },
+      { id: 's3_sc', title: 'Center spline screw', sub: 'Through Ø5 mm hole', color: '#cbd5e1', anchor: 'world:0.281,0.0325,0.0434', pref: [72, 46] }
+    ]
+  },
+  {
+    n: 4,
+    group: 'Presser',
+    title: 'Slide PETG leaf_shoe into carriage',
+    activePrimary: [],
+    activeSecondary: ['leaf_shoe'],
+    partsCards: [
+      { name: '[E] Spring Arm', stl: 'leaf_shoe.stl', source: 'Printed PETG', kind: 'petg', color: '#009E73', hint: 'Required PETG compliant arm; slides left to right until stop.', focusId: 'leaf_shoe' },
+      { name: 'Carriage + SG90 + horn_cam', stl: 'from Steps 2–3', source: 'Built', kind: 'built', color: '#6e7785', hint: 'Upper front dovetail pocket accepts leaf_shoe rail.' }
+    ],
+    actions: [
+      'Verify leaf_shoe is PETG, with the U-spring bend toward you and the angled pad pointing down.',
+      'Slide leaf_shoe left to right into carriage until the anchor rail seats firmly against the stop.',
+      'Check that the cam lobe sits just clear of the rocker land at 90° rest.',
+      'Flick the pad lightly to confirm clean spring return without rubbing the servo screw.'
+    ],
+    fitDir: 'Left to right, pad down, until stop',
+    stop: 'PETG is required for powered presses because PLA creeps under load. Never drive a screw into the spring seat.',
+    doneWhen: 'PETG leaf_shoe is seated flush against the stop wall and springs cleanly with zero bind.',
+    camPos: [0.210, 0.056, 0.122],
+    camTarget: [0.288, 0.028, 0.048],
+    hideLaptopDefault: true,
+    labels: [
+      { id: 's4_e', title: '[E] leaf_shoe (PETG)', sub: 'Slide left to right', color: '#009E73', partId: 'leaf_shoe', anchor: 'world:0.284,0.021,0.023', pref: [-76, 42] },
+      { id: 's4_c', title: 'Carriage stop', sub: 'Seat flush', color: '#94a3b8', partId: 'carriage', anchor: 'world:0.305,0.040,0.052', pref: [76, -42] }
+    ]
+  },
+  {
+    n: 5,
+    group: 'Presser',
+    title: 'Mate stand, slider, and carriage',
+    activePrimary: ['stand', 'slider'],
+    activeSecondary: ['leaf_shoe'],
+    allowPressTest: true,
+    pressMode: 'free',
+    partsCards: [
+      { name: '[A] Base Stand', stl: 'stand.stl', source: 'Printed PLA', kind: 'printed', color: '#E69F00', hint: 'Indexed Y ticks along upright rail.', focusId: 'stand' },
+      { name: '[B] Alignment Block', stl: 'slider.stl', source: 'Printed PLA', kind: 'printed', color: '#E69F00', hint: 'Long X = 0 tick and Y = +3 diamond mark.', focusId: 'slider' },
+      { name: '2× M2 × 8 mm screws', stl: 'dovetail locks', source: 'Hardware', kind: 'built', color: '#cbd5e1', hint: 'Lock Y screw first, then X screw.' }
+    ],
+    actions: [
+      'Slide slider onto stand toward the screen until the Y dovetail meshes.',
+      'Slide the carriage assembly onto slider right to left.',
+      'Align the X = 0 long center tick and the Y = +3 diamond mark (3.6 mm toward you).',
+      'Start 2× M2 × 8 mm lock screws and tighten Y first, then X.',
+      'Click Simulate Press (or drag the angle slider) to verify smooth off-laptop motion.'
+    ],
+    fitDir: 'Slider toward screen · Carriage right to left · Lock Y then X',
+    stop: 'Lock Y before X, and confirm X = 0 and Y = +3 ticks stay lined up before snugging both M2 × 8 mm screws.',
+    doneWhen: 'X = 0 and Y = +3 align, Y then X lock screws are tight, and Simulate Press sweeps cleanly.',
+    camPos: [0.405, 0.088, 0.132],
+    camTarget: [0.305, 0.025, 0.032],
+    hideLaptopDefault: true,
+    labels: [
+      { id: 's5_a', title: '[A] stand', sub: 'Y ticks', color: '#E69F00', partId: 'stand', anchor: 'world:0.312,0.015,0.025', pref: [-76, 48] },
+      { id: 's5_b', title: '[B] slider', sub: 'X = 0, Y = +3', color: '#E69F00', partId: 'slider', anchor: 'world:0.340,0.022,0.012', pref: [-22, 66] },
+      { id: 's5_y', title: '1. Lock Y screw', sub: 'M2 × 8 mm', color: '#cbd5e1', anchor: 'world:0.3455,0.019,0.0066', pref: [84, -18] },
+      { id: 's5_x', title: '2. Lock X screw', sub: 'M2 × 8 mm', color: '#cbd5e1', anchor: 'world:0.3332,0.032,0.0066', pref: [54, -56] },
+      { id: 's5_e', title: '[E] leaf_shoe', sub: 'PETG pad', color: '#009E73', partId: 'leaf_shoe', anchor: 'world:0.284,0.020,0.023', pref: [-84, -28] }
+    ]
+  },
+  {
+    n: 6,
+    group: 'Camera',
+    title: 'Seat Freenove FNK0085 & usb_keeper_v4b',
+    activePrimary: ['freenove_holder_v4b', 'usb_keeper_v4b'],
+    activeSecondary: [],
+    partsCards: [
+      { name: '[J] Board Holder', stl: 'freenove_holder_v4b.stl', source: 'Printed PLA', kind: 'printed', color: '#E69F00', hint: 'Open frame with upper hooks clearing rear passives.', focusId: 'freenove_holder_v4b' },
+      { name: '[K] USB Keeper', stl: 'usb_keeper_v4b.stl', source: 'Printed PLA', kind: 'printed', color: '#E69F00', hint: 'Drops in from pin side; small tabs point toward antenna.', focusId: 'usb_keeper_v4b' },
+      { name: 'Freenove FNK0085', stl: 'USB unplugged', source: 'Hardware', kind: 'built', color: '#16a34a', hint: 'Lens toward screen, pins toward you, USB-C ports at bottom.' }
+    ],
+    actions: [
+      'Unplug all USB-C cables from FNK0085 before mounting.',
+      'Hold FNK0085 with lens toward the screen, header pins toward you, and USB-C ports at the bottom.',
+      'Seat the board into freenove_holder_v4b and slide 2.4 mm up toward the antenna under the upper hooks.',
+      'Drop usb_keeper_v4b in from the pin side across the bottom with its small tabs pointing up toward the antenna.'
+    ],
+    fitDir: 'Lens to screen, pins to you, USB-C down · Slide 2.4 mm up · Keeper from pin side',
+    stop: 'Keep USB-C unplugged. Make sure the flat camera ribbon hangs loose without kinks and EN/RST/BOOT buttons sit clear.',
+    doneWhen: 'Board sits hooked at the top, usb_keeper_v4b traps the bottom from the pin side, and lens looks forward.',
+    camPos: [0.244, 0.088, 0.448],
+    camTarget: [0.156, 0.042, 0.348],
+    hideLaptopDefault: true,
+    labels: [
+      { id: 's6_j', title: '[J] freenove_holder_v4b', sub: 'Slide 2.4 mm under hooks', color: '#E69F00', partId: 'freenove_holder_v4b', anchor: 'world:0.158,0.074,0.349', pref: [-80, -44] },
+      { id: 's6_k', title: '[K] usb_keeper_v4b', sub: 'Tabs toward antenna', color: '#E69F00', partId: 'usb_keeper_v4b', anchor: 'world:0.156,0.014,0.349', pref: [84, 38] },
+      { id: 's6_cam', title: 'Camera lens', sub: 'Faces screen', color: '#38bdf8', anchor: 'world:0.156,0.052,0.341', pref: [-84, 20] }
+    ]
+  },
+  {
+    n: 7,
+    group: 'Camera',
+    title: 'Lock holder on cam_base & tie cables',
+    activePrimary: ['cam_base'],
+    activeSecondary: [],
+    allowFov: true,
+    partsCards: [
+      { name: '[I] Camera Base', stl: 'cam_base.stl', source: 'Printed PLA', kind: 'printed', color: '#E69F00', hint: '5° rail sockets, left anti-lift tunnel, and rear V-saddles.', focusId: 'cam_base' },
+      { name: '3× 2.5 mm zip ties', stl: 'incl. 150 mm tunnel tie', source: 'Hardware', kind: 'built', color: '#cbd5e1', hint: '1 left anti-lift tunnel, 2 rear V-saddles, plus 1 right-ear servo lead tie.' },
+      { name: '2× narrow data USB-C', stl: '<= 12.35 × 6.5 mm boot', source: 'Hardware', kind: 'built', color: '#06b6d4', hint: 'UART left port, OTG right port.' }
+    ],
+    actions: [
+      'Pinch usb_keeper_v4b flush and slide the holder rails straight down to the 5° socket floors in cam_base.',
+      'Pass a 150 mm × 2.5 mm zip tie through the left anti-lift tunnel and pull tight.',
+      'Plug narrow (<= 12.35 × 6.5 mm) UART (left) and OTG (right) data USB-C cables, then zip-tie both jackets to the rear V-saddles.',
+      'Loop 1× 2.5 mm zip tie through the holder right-ear slots to guide the SG90 lead.'
+    ],
+    fitDir: 'Pinch keeper flush · Slide rails down to 5° socket floors',
+    stop: 'Do not force oversized USB-C boots; they must be <= 12.35 × 6.5 mm. Pull the left anti-lift tunnel tie tight.',
+    doneWhen: 'Holder bottoms out at 5°, left anti-lift tie is tight, both USB-C jackets are tied to V-saddles, and right-ear tie is set.',
+    camPos: [0.296, 0.148, 0.520],
+    camTarget: [0.156, 0.056, 0.342],
+    hideLaptopDefault: true,
+    labels: [
+      { id: 's7_i', title: '[I] cam_base', sub: '5° socket floors', color: '#E69F00', partId: 'cam_base', anchor: 'world:0.195,0.008,0.380', pref: [84, 34] },
+      { id: 's7_tun', title: 'Left anti-lift tie', sub: '150 × 2.5 mm', color: '#34d399', anchor: 'world:0.137,0.042,0.348', pref: [-86, -24] },
+      { id: 's7_uart', title: 'UART (left USB-C)', sub: 'Tie to V-saddle', color: '#06b6d4', anchor: 'world:0.147,0.014,0.294', pref: [-86, 40] },
+      { id: 's7_otg', title: 'OTG (right USB-C)', sub: 'Tie to V-saddle', color: '#f59e0b', anchor: 'world:0.165,0.014,0.294', pref: [82, 46] },
+      { id: 's7_ear', title: 'Right-ear tie slots', sub: 'Servo lead guide', color: '#38bdf8', anchor: 'world:0.180,0.074,0.348', pref: [86, -34] }
+    ]
+  },
+  {
+    n: 8,
+    group: 'Wiring',
+    title: 'Wire SG90 to Freenove (USB unplugged)',
+    activePrimary: [],
+    activeSecondary: [],
+    partsCards: [
+      { name: '3× 500 mm M-F jumpers', stl: 'Brown / Red / Orange', source: 'Hardware', kind: 'built', color: '#f97316', hint: 'Connects SG90 pigtail through right-ear tie to FNK0085 pins.' },
+      { name: 'FNK0085 headers', stl: 'pins toward you', source: 'Built in Step 7', kind: 'built', color: '#16a34a', hint: 'GND bottom-left, 5V bottom-right, GPIO 14 right row above 5V.' },
+      { name: '470 µF capacitor (opt)', stl: 'across 5V / GND', source: 'Hardware', kind: 'built', color: '#38bdf8', hint: 'Optional bulk cap for host USB ports that droop on servo inrush.' }
+    ],
+    actions: [
+      'Unplug both UART and OTG USB-C cables before touching any pin.',
+      'Face the header pins with the USB-C ports at the bottom.',
+      'Plug Brown into GND (bottom-left pin).',
+      'Plug Red into 5V (bottom-right pin, never 3V3).',
+      'Plug Orange into GPIO 14 (right column, 1 pin above 5V); optionally add a 470 µF cap across 5V (+) and GND (-).'
+    ],
+    fitDir: 'USB unplugged · Brown=GND (left), Red=5V (right), Orange=GPIO 14',
+    stop: 'Never connect Red to 3V3 (top of right row). Verify all 3 jumper colors and positions before plugging in USB-C.',
+    doneWhen: 'Brown is on GND, Red on 5V, Orange on GPIO 14, and no adjacent header pins are bridged.',
+    camPos: [0.232, 0.098, 0.454],
+    camTarget: [0.156, 0.062, 0.356],
+    hideLaptopDefault: true,
+    labels: [
+      { id: 's8_gnd', title: 'GND · Brown', sub: 'Bottom-left', color: '#ca8a04', anchor: 'world:0.1436,0.0593,0.3562', pref: [-104, -18] },
+      { id: 's8_5v', title: '5V · Red (never 3V3)', sub: 'Bottom-right', color: '#ef4444', anchor: 'world:0.169,0.0593,0.3562', pref: [96, 28] },
+      { id: 's8_sig', title: 'GPIO 14 · Orange', sub: '1 pin above 5V', color: '#f97316', anchor: 'world:0.169,0.0619,0.3564', pref: [96, -26] }
+    ]
+  },
+  {
+    n: 9,
+    group: 'Verify',
+    title: 'Place on MacBook 14" & verify',
+    activePrimary: [],
+    activeSecondary: ['leaf_shoe'],
+    allowPressTest: true,
+    allowFov: true,
+    defaultFov: true,
+    pressMode: 'key',
+    partsCards: [
+      { name: 'Complete presser', stl: 'on rear-right corner', source: 'Built in Steps 2–5', kind: 'built', color: '#009E73', hint: 'Align carriage crossed roof sight grooves over Touch ID.' },
+      { name: 'Complete camera rig', stl: 'centered in front', source: 'Built in Steps 6–8', kind: 'built', color: '#E69F00', hint: 'UART left port to host, OTG right port to target Mac TB4.' }
+    ],
+    actions: [
+      'Calibrate off-laptop first using rig rest (550 µs) and incremental rig move steps.',
+      'Seat the presser over the MacBook rear-right corner so carriage roof sight grooves cross over Touch ID.',
+      'Place cam_base in front of the laptop so all 4 display corners sit inside the 53° × 41° FOV.',
+      'Check VBUS isolation, then plug UART to the controller host and OTG to the target MacBook TB4 port.',
+      'Confirm rig status, rig snap --out /tmp/screen.jpg, and rig hid status (usb_ready=1); test Simulate Press.'
+    ],
+    fitDir: 'Calibrate off-laptop · Roof grooves over Touch ID · OTG to target TB4',
+    stop: 'Check for VBUS backfeed between live hosts (add a data-only adapter on OTG if needed). Lift the rig off before closing the lid.',
+    doneWhen: 'rig status answers, rig snap frames the full 14" display, rig hid status reports usb_ready=1, and press clicks Touch ID cleanly.',
+    camPos: [0.515, 0.335, 0.645],
+    camTarget: [0.162, 0.078, 0.188],
+    hideLaptopDefault: false,
+    labels: [
+      { id: 's9_tid', title: 'Touch ID + grooves', sub: 'X = 0, Y = +3', color: '#10b981', anchor: 'world:0.2844,0.044,0.0225', pref: [48, -46] },
+      { id: 's9_cam', title: '53° × 41° FOV', sub: '5° upward aim', color: '#38bdf8', anchor: 'world:0.1563,0.0961,0.3414', pref: [-76, -34] },
+      { id: 's9_uart', title: 'UART → Host', sub: 'Left port (5 V)', color: '#06b6d4', anchor: 'world:0.105,0.008,0.275', pref: [-84, 34] },
+      { id: 's9_otg', title: 'OTG → Target TB4', sub: 'Right port (HID)', color: '#f59e0b', anchor: 'world:0.322,0.012,0.046', pref: [86, 26] }
+    ]
+  }
+];
+
+// ============================================================================
+// URL QUERY + STORAGE STATE
+// ============================================================================
+function parseQueryParams() {
+  const params = new URLSearchParams(window.location.search);
+  const stepNum = parseInt(params.get('step') || '', 10);
+  const viewRaw = (params.get('view') || '').trim().toLowerCase();
+  const themeRaw = (params.get('theme') || '').trim().toLowerCase();
+  const tabRaw = (params.get('tab') || '').trim().toLowerCase();
+  const pressRaw = (params.get('press') || '').trim().toLowerCase();
+  const fovRaw = (params.get('fov') || '').trim().toLowerCase();
+  return {
+    stepIdx: (Number.isInteger(stepNum) && stepNum >= 1 && stepNum <= STEPS.length) ? stepNum - 1 : null,
+    view: ['step', 'topdown', 'presser', 'camera', 'full'].includes(viewRaw) ? viewRaw : null,
+    theme: (themeRaw === 'light' || themeRaw === 'dark') ? themeRaw : null,
+    tab: ['steps', 'parts', 'wiring'].includes(tabRaw) ? tabRaw : null,
+    press: pressRaw === '1' || pressRaw === 'true' ? true : (pressRaw === '0' || pressRaw === 'false' ? false : null),
+    fov: fovRaw === '1' || fovRaw === 'true' ? true : (fovRaw === '0' || fovRaw === 'false' ? false : null)
+  };
+}
+
+let doneMap = {};
+try { doneMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
+
+const initialParams = parseQueryParams();
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const state = {
+  stepIdx: initialParams.stepIdx !== null ? initialParams.stepIdx : 0,
+  preset: initialParams.view || 'step',
+  theme: initialParams.theme || 'dark',
+  tab: initialParams.tab || 'steps',
+  explode: 0,
+  laptopVisible: false,
+  xrayInstalled: false,
+  showFovCone: initialParams.fov !== null ? initialParams.fov : false,
+  focusedPart: null,
+  camAngle: 90,
+  pressTestActive: false,
+  pressAnimTarget: 90,
+  animProgress: 1.0,
+  animPlaying: false,
+  animStartMs: 0,
+  animDurationMs: 1350,
+  camTween: null
+};
+
+function syncUrlQuery() {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('step', String(STEPS[state.stepIdx].n));
+    url.searchParams.set('view', state.preset || 'step');
+    url.searchParams.set('theme', state.theme);
+    window.history.replaceState(null, '', url.toString());
+  } catch {}
+}
+
+// ============================================================================
+// THREE.JS SCENE SETUP (Y-up meters matching rig_scene.glb)
+// ============================================================================
+const canvasWrap = document.getElementById('canvasWrap');
+const loadingOverlay = document.getElementById('loadingOverlay');
+
+function showViewerError(msg) {
+  loadingOverlay.innerHTML = `<span>${msg}</span><a href="./index.html">Open 2D wiring and CLI guide</a>`;
+  loadingOverlay.classList.remove('hidden');
+}
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true
+  });
+} catch (err) {
+  console.error('WebGL initialization failed:', err);
+  showViewerError('3D viewer unavailable (WebGL disabled or unsupported).');
+  throw err;
+}
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(canvasWrap.clientWidth || 900, canvasWrap.clientHeight || 700);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+canvasWrap.appendChild(renderer.domElement);
+
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  showViewerError('3D WebGL context was lost.');
+});
+
+const scene = new THREE.Scene();
+try {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.68;
+  pmrem.dispose();
+} catch {}
+
+const camera = new THREE.PerspectiveCamera(
+  38,
+  (canvasWrap.clientWidth || 900) / (canvasWrap.clientHeight || 700),
+  0.01,
+  10
+);
+camera.position.set(0.165, 0.44, 0.48);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = !reducedMotionQuery.matches;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.04;
+controls.maxDistance = 1.8;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.target.set(0.165, 0.01, 0.165);
+controls.update();
+
+reducedMotionQuery.addEventListener('change', () => {
+  controls.enableDamping = !reducedMotionQuery.matches;
+});
+
+// Studio Lights (meters scale)
+const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x1e293b, 0.78);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.55);
+keyLight.position.set(0.45, 0.85, 0.55);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.1;
+keyLight.shadow.camera.far = 2.5;
+keyLight.shadow.camera.left = -0.48;
+keyLight.shadow.camera.right = 0.48;
+keyLight.shadow.camera.top = 0.48;
+keyLight.shadow.camera.bottom = -0.48;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.normalBias = 0.0015;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.95);
+rimLight.position.set(-0.45, 0.55, -0.45);
+scene.add(rimLight);
+
+const frontFill = new THREE.DirectionalLight(0xe2e8f0, 0.72);
+frontFill.position.set(0.16, 0.32, 0.78);
+scene.add(frontFill);
+
+// ============================================================================
+// 620 x 620 mm DESK MAT AT Y = 0 WITH GRID & 4 CARDINAL LABELS
+// ============================================================================
+const MAT_CX = 0.165;
+const MAT_CZ = 0.175;
+const deskGroup = new THREE.Group();
+scene.add(deskGroup);
+
+function buildDeskTexture(isLight) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = isLight ? '#e2e8f0' : '#0e1522';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  const stepMinor = 1024 / 31; // 20 mm on 620 mm mat
+  ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.07)' : 'rgba(148, 163, 184, 0.08)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 31; i++) {
+    const p = i * stepMinor;
+    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 1024); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(1024, p); ctx.stroke();
+  }
+  const stepMajor = 1024 / 6.2; // 100 mm
+  ctx.strokeStyle = isLight ? 'rgba(3, 105, 161, 0.18)' : 'rgba(56, 189, 248, 0.18)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 6; i++) {
+    const p = i * stepMajor;
+    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 1024); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(1024, p); ctx.stroke();
+  }
+  ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.25)' : 'rgba(56, 189, 248, 0.28)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 1020, 1020);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const deskMat = new THREE.MeshStandardMaterial({
+  map: buildDeskTexture(false),
+  roughness: 0.90,
+  metalness: 0.04
+});
+const deskMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), deskMat);
+deskMesh.rotation.x = -Math.PI / 2;
+deskMesh.position.set(MAT_CX, -0.0002, MAT_CZ);
+deskMesh.receiveShadow = true;
+deskGroup.add(deskMesh);
+
+const deskLabelSpecs = [
+  { text: '← LEFT', x: MAT_CX - 0.268, z: MAT_CZ, w: 0.088, h: 0.022, fg: '#7dd3fc', lightFg: '#0369a1' },
+  { text: 'RIGHT →', x: MAT_CX + 0.268, z: MAT_CZ, w: 0.088, h: 0.022, fg: '#7dd3fc', lightFg: '#0369a1' },
+  { text: '▼ TOWARD YOU', x: MAT_CX, z: MAT_CZ + 0.278, w: 0.132, h: 0.022, fg: '#7dd3fc', lightFg: '#0369a1' },
+  { text: '▲ TOWARD SCREEN', x: MAT_CX, z: MAT_CZ - 0.278, w: 0.146, h: 0.022, fg: '#cbd5e1', lightFg: '#334155' }
+];
+const deskLabelMeshes = [];
+
+function drawDeskLabelTexture(text, fgHex, isLight) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.92)' : 'rgba(15, 23, 42, 0.88)';
+  ctx.beginPath(); ctx.roundRect(10, 14, 492, 100, 22); ctx.fill();
+  ctx.strokeStyle = isLight ? 'rgba(3, 105, 161, 0.45)' : 'rgba(56, 189, 248, 0.48)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = fgHex;
+  ctx.font = '800 40px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 65);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+deskLabelSpecs.forEach(sp => {
+  const mat = new THREE.MeshBasicMaterial({
+    map: drawDeskLabelTexture(sp.text, sp.fg, false),
+    transparent: true,
+    depthWrite: false
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(sp.w, sp.h), mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(sp.x, 0.0002, sp.z);
+  deskGroup.add(m);
+  deskLabelMeshes.push({ mesh: m, mat, spec: sp });
+});
+
+// ============================================================================
+// SCENE HIERARCHY & PROCEDURAL HARDWARE (Meters, Y-Up)
+// ============================================================================
+const laptopGroup = new THREE.Group();
+const standGroup = new THREE.Group();
+const sliderGroup = new THREE.Group();
+const carriageAssemblyGroup = new THREE.Group();
+const carriageBodyGroup = new THREE.Group();
+const sg90Group = new THREE.Group();
+const sg90ScrewsGroup = new THREE.Group();
+const hornOffsetGroup = new THREE.Group();
+const hornPivotGroup = new THREE.Group();
+const leafGroup = new THREE.Group();
+
+const cameraAssemblyGroup = new THREE.Group();
+const camBaseGroup = new THREE.Group();
+const holderUnitGroup = new THREE.Group();
+const holderGroup = new THREE.Group();
+const keeperGroup = new THREE.Group();
+const pcbGroup = new THREE.Group();
+
+const cablesGroup = new THREE.Group();
+const uartCableGroup = new THREE.Group();
+const otgCableGroup = new THREE.Group();
+const servoWiresGroup = new THREE.Group();
+const proceduralGroup = new THREE.Group();
+
+scene.add(
+  laptopGroup,
+  standGroup,
+  sliderGroup,
+  carriageAssemblyGroup,
+  cameraAssemblyGroup,
+  cablesGroup,
+  proceduralGroup
+);
+carriageAssemblyGroup.add(
+  carriageBodyGroup,
+  sg90Group,
+  sg90ScrewsGroup,
+  hornOffsetGroup,
+  leafGroup
+);
+hornOffsetGroup.add(hornPivotGroup);
+cameraAssemblyGroup.add(camBaseGroup, holderUnitGroup);
+holderUnitGroup.add(holderGroup, keeperGroup, pcbGroup);
+cablesGroup.add(uartCableGroup, otgCableGroup, servoWiresGroup);
+
+// Materials for procedural helpers
+const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 });
+const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.32 });
+const tieMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.48, metalness: 0.05 });
+const tieActiveMat = new THREE.MeshStandardMaterial({
+  color: 0xf8fafc, roughness: 0.35, metalness: 0.05, emissive: 0x38bdf8, emissiveIntensity: 0.22
+});
+const screwActiveMat = new THREE.MeshStandardMaterial({
+  color: 0xf8fafc, metalness: 0.75, roughness: 0.18, emissive: 0x94a3b8, emissiveIntensity: 0.35
+});
+
+function createM2ScrewMeters(lengthM = 0.008, headRM = 0.00165) {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.00095, 0.00095, lengthM, 16), steelMat);
+  shaft.name = 'screwShaft';
+  shaft.position.y = -lengthM / 2;
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(headRM, headRM, 0.0014, 18), steelMat);
+  head.name = 'screwHead';
+  head.position.y = 0.0007;
+  const slot1 = new THREE.Mesh(new THREE.BoxGeometry(headRM * 1.15, 0.0003, 0.00035), darkMetalMat);
+  slot1.position.y = 0.00132;
+  const slot2 = new THREE.Mesh(new THREE.BoxGeometry(0.00035, 0.0003, headRM * 1.15), darkMetalMat);
+  slot2.position.y = 0.00132;
+  g.add(shaft, head, slot1, slot2);
+  g.traverse(c => { if (c.isMesh) c.castShadow = true; });
+  return g;
+}
+
+function makeZipTieLoop(rx, ry, rz, lockOffsetVec, mat = tieMat) {
+  const g = new THREE.Group();
+  const pts = [];
+  for (let i = 0; i <= 24; i++) {
+    const th = (i / 24) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(th) * rx, Math.sin(th) * ry, 0));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  const band = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.00075, 8, true), mat);
+  band.scale.set(1, 1, 1.45);
+  band.castShadow = true;
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.0036, 0.0036, 0.0032), mat);
+  head.position.copy(lockOffsetVec);
+  head.castShadow = true;
+  g.add(band, head);
+  return g;
+}
+
+// 2x M2 x 8 mm dovetail lock screws (Step 5: lock Y first, then X)
+const yLockScrewGroup = new THREE.Group();
+const xLockScrewGroup = new THREE.Group();
+const yLockScrew = createM2ScrewMeters(0.008, 0.00165);
+yLockScrew.position.set(0.3455, 0.0190, 0.0066); // slider Y-lock ear
+yLockScrewGroup.add(yLockScrew);
+
+const xLockScrew = createM2ScrewMeters(0.008, 0.00165);
+xLockScrew.position.set(0.3332, 0.0317, 0.0066); // carriage X-lock shelf
+xLockScrewGroup.add(xLockScrew);
+sliderGroup.add(yLockScrewGroup);
+carriageAssemblyGroup.add(xLockScrewGroup);
+
+// Procedural 5x 2.5 mm zip ties
+const tieCarriageGroup = new THREE.Group();
+const tieHornGroup = new THREE.Group();
+const tieTunnelGroup = new THREE.Group();
+const tieSaddlesGroup = new THREE.Group();
+const tieRightEarGroup = new THREE.Group();
+
+// 1) Carriage underside two-slot ribbon tie (Step 2+, lock head on top)
+const tieCar = makeZipTieLoop(0.0032, 0.0046, 0, new THREE.Vector3(0, 0.0052, 0));
+tieCar.position.set(0.313, 0.0392, 0.0687);
+tieCar.rotation.y = Math.PI / 2;
+tieCarriageGroup.add(tieCar);
+carriageBodyGroup.add(tieCarriageGroup);
+
+// 2) Horn cam zip tie (Step 3+, lock head on outer flat back -X)
+const tieHorn = makeZipTieLoop(0.0052, 0.0046, 0, new THREE.Vector3(-0.0052, 0, 0));
+tieHorn.position.set(0.001, 0.012, -0.001);
+tieHorn.rotation.x = Math.PI / 2;
+tieHornGroup.add(tieHorn);
+hornPivotGroup.add(tieHornGroup);
+
+// 3) Left anti-lift tunnel tie (Step 7+)
+const tieTun = makeZipTieLoop(0.0085, 0.0175, 0, new THREE.Vector3(-0.0086, 0.004, 0));
+tieTun.position.set(0.1372, 0.048, 0.348);
+tieTun.rotation.y = Math.PI / 2;
+tieTunnelGroup.add(tieTun);
+holderUnitGroup.add(tieTunnelGroup);
+
+// 4) Twin rear V-saddle USB-C jacket ties (Step 7+)
+[0.1473, 0.1653].forEach(xPos => {
+  const t = makeZipTieLoop(0.0036, 0.0042, 0, new THREE.Vector3(0, 0.0046, 0));
+  t.position.set(xPos, 0.0108, 0.295);
+  tieSaddlesGroup.add(t);
+});
+camBaseGroup.add(tieSaddlesGroup);
+
+// 5) Holder right-ear servo lead tie (Step 7+)
+const tieEar = makeZipTieLoop(0.0048, 0.0056, 0, new THREE.Vector3(0.0050, 0, 0));
+tieEar.position.set(0.180, 0.075, 0.3478);
+tieEar.rotation.x = Math.PI / 2;
+tieRightEarGroup.add(tieEar);
+holderUnitGroup.add(tieRightEarGroup);
+
+// Local SG90 pigtail coil for Steps 2-5 before full 500 mm jumpers route in Steps 8-9
+const sg90LocalPigtail = new THREE.Group();
+[
+  { col: 0x6b3f24, dz: -0.0012 },
+  { col: 0xdc2626, dz: 0.0 },
+  { col: 0xf97316, dz: 0.0012 }
+].forEach(w => {
+  const pts = [
+    new THREE.Vector3(0.3096, 0.0325 + w.dz, 0.050),
+    new THREE.Vector3(0.313, 0.0375 + w.dz * 0.4, 0.068),
+    new THREE.Vector3(0.324, 0.030, 0.076),
+    new THREE.Vector3(0.338, 0.010, 0.074),
+    new THREE.Vector3(0.342, 0.0022, 0.066)
+  ];
+  const mesh = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 22, 0.00052, 8, false),
+    new THREE.MeshStandardMaterial({ color: w.col, roughness: 0.55 })
+  );
+  mesh.castShadow = true;
+  sg90LocalPigtail.add(mesh);
+});
+const localDupontEnd = new THREE.Mesh(
+  new THREE.BoxGeometry(0.0048, 0.0028, 0.0072),
+  new THREE.MeshStandardMaterial({ color: 0x181c24, roughness: 0.5 })
+);
+localDupontEnd.position.set(0.342, 0.0018, 0.063);
+sg90LocalPigtail.add(localDupontEnd);
+carriageAssemblyGroup.add(sg90LocalPigtail);
+
+// Step 3: 90-deg rest spline arc indicator
+const shaft90ArcGroup = new THREE.Group();
+const arcRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.0095, 0.00055, 10, 32, Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+);
+arcRing.rotation.y = Math.PI / 2;
+arcRing.position.set(0.282, 0.0325, 0.0434);
+shaft90ArcGroup.add(arcRing);
+proceduralGroup.add(shaft90ArcGroup);
+
+// Step 8: Optional 470 uF capacitor badge across 5V / GND
+const capGroup = new THREE.Group();
+const capBody = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.0030, 0.0030, 0.0085, 18),
+  new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.15 })
+);
+capBody.position.set(0.1563, 0.0485, 0.364);
+capBody.rotation.z = Math.PI / 2;
+const capStripe = new THREE.Mesh(
+  new THREE.BoxGeometry(0.0082, 0.0018, 0.0018),
+  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+);
+capStripe.position.set(0.1563, 0.0485, 0.3665);
+capGroup.add(capBody, capStripe);
+[
+  new THREE.CatmullRomCurve3([new THREE.Vector3(0.1605, 0.0485, 0.364), new THREE.Vector3(0.169, 0.0593, 0.361)]),
+  new THREE.CatmullRomCurve3([new THREE.Vector3(0.1520, 0.0485, 0.364), new THREE.Vector3(0.1436, 0.0593, 0.361)])
+].forEach(c => {
+  capGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 10, 0.00032, 6, false), steelMat));
+});
+holderUnitGroup.add(capGroup);
+
+// Translucent 53° x 41° Camera FOV Cone (Steps 7 & 9)
+const fovConeGroup = new THREE.Group();
+const fovConeFillMat = new THREE.MeshBasicMaterial({
+  color: 0x38bdf8,
+  transparent: true,
+  opacity: 0.09,
+  side: THREE.DoubleSide,
+  depthWrite: false
+});
+const fovConeLineMat = new THREE.LineBasicMaterial({
+  color: 0x38bdf8,
+  transparent: true,
+  opacity: 0.72
+});
+
+function buildFovCone() {
+  const camMeta = (META.hotspots && META.hotspots.freenove_camera) || {
+    pos: [0.1563, 0.096093, 0.341353],
+    target: [0.1563, 0.12074, -0.020713]
+  };
+  const lens = new THREE.Vector3(...camMeta.pos);
+  const tgt = new THREE.Vector3(...camMeta.target);
+  const fwd = tgt.clone().sub(lens).normalize();
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(fwd, worldUp).normalize();
+  const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
+
+  const dist = lens.distanceTo(tgt);
+  const hw = dist * Math.tan(THREE.MathUtils.degToRad(53 / 2));
+  const hh = dist * Math.tan(THREE.MathUtils.degToRad(41 / 2));
+
+  const c0 = lens.clone().addScaledVector(fwd, dist).addScaledVector(right, -hw).addScaledVector(up, -hh);
+  const c1 = lens.clone().addScaledVector(fwd, dist).addScaledVector(right, hw).addScaledVector(up, -hh);
+  const c2 = lens.clone().addScaledVector(fwd, dist).addScaledVector(right, hw).addScaledVector(up, hh);
+  const c3 = lens.clone().addScaledVector(fwd, dist).addScaledVector(right, -hw).addScaledVector(up, hh);
+
+  const linePts = [lens, c0, lens, c1, lens, c2, lens, c3, c0, c1, c1, c2, c2, c3, c3, c0];
+  fovConeGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(linePts), fovConeLineMat));
+
+  // Translucent pyramid walls
+  const posArr = new Float32Array([
+    lens.x, lens.y, lens.z, c0.x, c0.y, c0.z, c1.x, c1.y, c1.z,
+    lens.x, lens.y, lens.z, c1.x, c1.y, c1.z, c2.x, c2.y, c2.z,
+    lens.x, lens.y, lens.z, c2.x, c2.y, c2.z, c3.x, c3.y, c3.z,
+    lens.x, lens.y, lens.z, c3.x, c3.y, c3.z, c0.x, c0.y, c0.z
+  ]);
+  const triGeo = new THREE.BufferGeometry();
+  triGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+  triGeo.computeVertexNormals();
+  fovConeGroup.add(new THREE.Mesh(triGeo, fovConeFillMat));
+}
+buildFovCone();
+cameraAssemblyGroup.add(fovConeGroup);
+
+// Pulsing 3D Cyan Insertion Arrows
+const slideArrowMat = new THREE.MeshStandardMaterial({
+  color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.1
+});
+function createArrow() {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 1, 14), slideArrowMat);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.0030, 0.0072, 16), slideArrowMat);
+  g.add(shaft, cone);
+  g.visible = false;
+  proceduralGroup.add(g);
+  return { group: g, shaft, cone, from: null, to: null };
+}
+const arrow1 = createArrow();
+const arrow2 = createArrow();
+
+function positionArrow(obj, fromPt, toPt, pulseOffset = 0) {
+  if (!fromPt || !toPt) {
+    obj.group.visible = false;
+    obj.from = null;
+    obj.to = null;
+    return;
+  }
+  obj.from = fromPt.clone();
+  obj.to = toPt.clone();
+  const dir = new THREE.Vector3().subVectors(toPt, fromPt);
+  const len = dir.length();
+  if (len < 0.003) { obj.group.visible = false; return; }
+  obj.group.visible = true;
+  const unit = dir.clone().normalize();
+  const coneLen = 0.0072;
+  const arrowLen = Math.min(len, 0.032);
+  const shiftedTo = toPt.clone().addScaledVector(unit, pulseOffset);
+  const tail = shiftedTo.clone().addScaledVector(unit, -arrowLen);
+  const shaftLen = Math.max(0.002, arrowLen - coneLen);
+  const mid = tail.clone().addScaledVector(unit, shaftLen / 2);
+  obj.shaft.scale.set(1, shaftLen, 1);
+  obj.shaft.position.copy(mid);
+  obj.shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+  obj.cone.position.copy(shiftedTo.clone().addScaledVector(unit, -coneLen / 2));
+  obj.cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+}
+
+function setArrows(f1, t1, f2 = null, t2 = null) {
+  positionArrow(arrow1, f1, t1, 0);
+  positionArrow(arrow2, f2, t2, 0);
+}
+
+function pulseActiveArrows(now) {
+  if (reducedMotionQuery.matches) return;
+  const p = Math.sin(now * 0.005) * 0.0022;
+  if (arrow1.group.visible && arrow1.from && arrow1.to) positionArrow(arrow1, arrow1.from, arrow1.to, p);
+  if (arrow2.group.visible && arrow2.from && arrow2.to) positionArrow(arrow2, arrow2.from, arrow2.to, p);
+}
+
+// MacBook Display Texture (Dark vs 1TR Startup Options on Step 9)
+function buildMacScreenTexture(show1TR) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 665;
+  const ctx = c.getContext('2d');
+  if (!show1TR) {
+    const grd = ctx.createLinearGradient(0, 0, 1024, 665);
+    grd.addColorStop(0, '#0a1220');
+    grd.addColorStop(1, '#070b12');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, 1024, 665);
+    ctx.fillStyle = '#020617';
+    ctx.fillRect(462, 0, 100, 26);
+  } else {
+    ctx.fillStyle = '#06080d';
+    ctx.fillRect(0, 0, 1024, 665);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(462, 0, 100, 24);
+    const drawTile = (cx, label, isGear) => {
+      ctx.fillStyle = '#1c2434';
+      ctx.beginPath(); ctx.roundRect(cx - 72, 228, 144, 144, 26); ctx.fill();
+      ctx.strokeStyle = isGear ? '#38bdf8' : 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = isGear ? 4 : 2;
+      ctx.stroke();
+      if (!isGear) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.roundRect(cx - 34, 266, 68, 52, 8); ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 22, 324, 44, 6);
+      } else {
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(cx, 300, 26, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        for (let a = 0; a < 8; a++) {
+          ctx.save(); ctx.translate(cx, 300); ctx.rotate((a * Math.PI) / 4);
+          ctx.fillRect(-6, -40, 12, 14);
+          ctx.restore();
+        }
+      }
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx, 405);
+    };
+    drawTile(395, 'Macintosh HD', false);
+    drawTile(629, 'Options', true);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 20px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Startup Options · 53° × 41° FOV Check', 512, 505);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+const screenTexOff = buildMacScreenTexture(false);
+const screenTex1TR = buildMacScreenTexture(true);
+
+// ============================================================================
+// LOAD V4.1b 66-NODE GLB SCENE (Base64 first for file://, URL fallback)
+// ============================================================================
+const partObjects = {};   // printed partId -> { innerPivot, mesh, edges, baseMat, localCenter, restLocalBox }
+const nodeObjects = {};   // all 66 GLB nodes by name
+let hornPivotNode = null;
+let screenMeshRef = null;
+let screenOverlayMesh = null;
+let leafGeoRef = null;
+let leafRestPositions = null;
+let leafEdgesGeoRef = null;
+let leafEdgesRestPositions = null;
+let glbLoaded = false;
+
+// Step 1 bench targets (meters on Y = 0 mat)
+const STEP1_BENCH = {
+  stand:               { x: 0.025, z: 0.075, rot: [0, 0, 0] },
+  slider:              { x: 0.125, z: 0.075, rot: [0, 0, 0] },
+  carriage:            { x: 0.218, z: 0.075, rot: [0, 0, 0] },
+  horn_cam:            { x: 0.305, z: 0.075, rot: [0, 0, Math.PI / 2] },
+  leaf_shoe:           { x: 0.025, z: 0.245, rot: [0, 0, -Math.PI / 2] },
+  cam_base:            { x: 0.132, z: 0.245, rot: [0, 0, 0] },
+  freenove_holder_v4b: { x: 0.238, z: 0.245, rot: [-Math.PI * 85 / 180, 0, 0] },
+  usb_keeper_v4b:      { x: 0.312, z: 0.245, rot: [-Math.PI * 85 / 180, 0, 0] }
+};
+
+function setupLoadedGLB(gltf) {
+  const root = gltf.scene;
+  const rawNodes = {};
+  root.traverse(obj => {
+    if (obj.name) rawNodes[obj.name] = obj;
+  });
+
+  // Extract horn pivot position from GLB
+  const rawPivot = rawNodes['sg90_horn_pivot'];
+  if (rawPivot) {
+    hornPivotGroup.position.copy(rawPivot.position);
+  } else {
+    hornPivotGroup.position.set(0.2844, 0.0325, 0.0434);
+  }
+
+  // Build clean wrapped printed parts (with creased normals + crisp EdgesGeometry)
+  const printedNodeMap = {
+    stand:               { glb: 'printed_presser_stand', parent: standGroup },
+    slider:              { glb: 'printed_presser_slider', parent: sliderGroup },
+    carriage:            { glb: 'printed_presser_carriage', parent: carriageBodyGroup },
+    horn_cam:            { glb: 'printed_presser_horn_cam', parent: hornPivotGroup },
+    leaf_shoe:           { glb: 'printed_presser_leaf_shoe', parent: leafGroup },
+    cam_base:            { glb: 'printed_camera_cam_base', parent: camBaseGroup },
+    freenove_holder_v4b: { glb: 'printed_camera_freenove_holder_v4b', parent: holderGroup },
+    usb_keeper_v4b:      { glb: 'printed_camera_usb_keeper_v4b', parent: keeperGroup }
+  };
+
+  Object.entries(printedNodeMap).forEach(([partId, cfg]) => {
+    const src = rawNodes[cfg.glb];
+    if (!src || !src.geometry) { console.warn('Missing printed mesh:', cfg.glb); return; }
+
+    const creased = toCreasedNormals(src.geometry.clone(), Math.PI / 5);
+    creased.computeBoundingBox();
+    const localCenter = new THREE.Vector3();
+    creased.boundingBox.getCenter(localCenter);
+
+    const edgesGeo = new THREE.EdgesGeometry(creased, 34);
+    if (partId === 'leaf_shoe') {
+      leafGeoRef = creased;
+      leafRestPositions = new Float32Array(creased.attributes.position.array);
+      leafEdgesGeoRef = edgesGeo;
+      leafEdgesRestPositions = new Float32Array(edgesGeo.attributes.position.array);
+    }
+
+    const baseMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(PARTS_BY_ID[partId].color),
+      roughness: partId === 'leaf_shoe' ? 0.36 : 0.46,
+      metalness: 0.06
+    });
+    const mesh = new THREE.Mesh(creased, baseMat);
+    mesh.name = cfg.glb;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData = { partId };
+
+    const edges = new THREE.LineSegments(
+      edgesGeo,
+      new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.48 })
+    );
+    mesh.add(edges);
+
+    // Inner pivot centered on the mesh so Step 1 bench layout rotates neatly around center
+    const innerPivot = new THREE.Group();
+    innerPivot.position.copy(localCenter);
+    mesh.position.copy(localCenter).negate();
+    innerPivot.add(mesh);
+    cfg.parent.add(innerPivot);
+
+    // Compute exact bench minY offset after applying Step 1 bench rotation
+    const benchSpec = STEP1_BENCH[partId];
+    innerPivot.rotation.set(...benchSpec.rot);
+    innerPivot.position.set(0, 0, 0);
+    innerPivot.updateMatrixWorld(true);
+    const rotBox = new THREE.Box3().setFromObject(mesh);
+    const benchYCenter = -rotBox.min.y;
+    // Reset back to exact CAD rest pose
+    innerPivot.rotation.set(0, 0, 0);
+    innerPivot.position.copy(localCenter);
+
+    partObjects[partId] = { innerPivot, mesh, edges, baseMat, localCenter, benchYCenter };
+    nodeObjects[cfg.glb] = mesh;
+  });
+
+  // Route remaining non-printed GLB meshes into clean structural groups
+  Object.entries(rawNodes).forEach(([name, obj]) => {
+    if (!obj.isMesh || name.startsWith('printed_')) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    nodeObjects[name] = obj;
+
+    if (name.startsWith('mbp_')) {
+      laptopGroup.add(obj);
+      if (name === 'mbp_screen') {
+        screenMeshRef = obj;
+      }
+    } else if (name === 'sg90_body' || name === 'sg90_spline') {
+      sg90Group.add(obj);
+    } else if (name === 'sg90_screws') {
+      sg90ScrewsGroup.add(obj);
+    } else if (name === 'sg90_horn' || name === 'sg90_spline_screw' || name === 'sg90_spline_screw_slot') {
+      hornPivotGroup.add(obj);
+    } else if (name.startsWith('freenove_')) {
+      pcbGroup.add(obj);
+    } else if (name.startsWith('cable_usb_uart')) {
+      uartCableGroup.add(obj);
+    } else if (name.startsWith('cable_usb_otg')) {
+      otgCableGroup.add(obj);
+    } else if (name.startsWith('wire_')) {
+      servoWiresGroup.add(obj);
+    }
+  });
+
+  // UV-mapped MacBook screen display overlay (box geometry in GLB lacks UVs)
+  if (!screenOverlayMesh) {
+    const scrMat = new THREE.MeshStandardMaterial({
+      map: screenTexOff,
+      roughness: 0.16,
+      metalness: 0.08,
+      emissive: 0x000000,
+      emissiveIntensity: 0.55
+    });
+    screenOverlayMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.3024, 0.1964), scrMat);
+    const tiltRad = THREE.MathUtils.degToRad(15); // 105 deg lid leans 15 deg back from vertical
+    const scrNormal = new THREE.Vector3(0, Math.sin(tiltRad), Math.cos(tiltRad));
+    const scrUp = new THREE.Vector3(0, Math.cos(tiltRad), -Math.sin(tiltRad));
+    const scrRight = new THREE.Vector3(1, 0, 0);
+    const scrMat4 = new THREE.Matrix4().makeBasis(scrRight, scrUp, scrNormal);
+    screenOverlayMesh.quaternion.setFromRotationMatrix(scrMat4);
+    screenOverlayMesh.position.set(0.1563, 0.1208, -0.02047).addScaledVector(scrNormal, 0.0008);
+    laptopGroup.add(screenOverlayMesh);
+  }
+
+  hornPivotNode = hornPivotGroup;
+  glbLoaded = true;
+  loadingOverlay.classList.add('hidden');
+
+  if (initialParams.press && pressAllowed()) {
+    state.pressTestActive = true;
+    state.pressAnimTarget = 8;
+    updateCamPressAngle(8);
+  }
+  syncStepDefaults();
+  if (initialParams.fov !== null && STEPS[state.stepIdx].allowFov) {
+    state.showFovCone = initialParams.fov;
+  }
+  applyStepState(!reducedMotionQuery.matches);
+  snapCameraToPreset(state.preset);
+}
+
+function decodeBase64ToArrayBuffer(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function loadRigScene() {
+  const loader = new GLTFLoader();
+  if (window.RIG_SCENE_GLB_B64) {
+    try {
+      const buf = decodeBase64ToArrayBuffer(window.RIG_SCENE_GLB_B64);
+      loader.parse(buf, '', setupLoadedGLB, (err) => {
+        console.error('Base64 GLB parse error, trying URL fallback:', err);
+        loader.load('./assets/rig_scene.glb', setupLoadedGLB, undefined, () => {
+          showViewerError('Could not load 3D scene.');
+        });
+      });
+      return;
+    } catch (err) {
+      console.error('Base64 decode failed:', err);
+    }
+  }
+  loader.load('./assets/rig_scene.glb', setupLoadedGLB, undefined, () => {
+    showViewerError('Could not load 3D scene.');
+  });
+}
+
+// ============================================================================
+// PRESS KINEMATICS & PETG LEAF_SHOE CANTILEVER DEFORMATION (5..90 deg)
+// ============================================================================
+function angleToPulseUs(angleDeg) {
+  const a = Math.max(5, Math.min(90, angleDeg));
+  if (a >= 8) {
+    return Math.round(550 + ((90 - a) / 82) * (2100 - 550));
+  }
+  return Math.round(2100 + ((8 - a) / 3) * (2450 - 2100));
+}
+
+function deformLeafShoe(angleDeg) {
+  if (!leafGeoRef || !leafRestPositions) return;
+  const pressFrac = Math.max(0, Math.min(1, (90 - angleDeg) / 82));
+  const freeMode = STEPS[state.stepIdx].pressMode === 'free';
+  // Max downward drop at pad (Z=0.0225 m): ~5.8 mm seated on Touch ID, ~9.2 mm free off-laptop
+  const maxDropM = freeMode ? 0.0092 : 0.0058;
+  const dropM = maxDropM * Math.pow(pressFrac, 0.88);
+  const pivotZ = 0.0775; // U-bend hinge Z in meters
+  const anchorMinY = 0.0340;
+  const anchorMinZ = 0.0540;
+
+  const applyToArray = (restArr, outArr) => {
+    for (let i = 0; i < outArr.length; i += 3) {
+      const x = restArr[i];
+      const y = restArr[i + 1];
+      const z = restArr[i + 2];
+
+      const isAnchor = (y >= anchorMinY && z >= anchorMinZ);
+      let w = 0;
+      if (!isAnchor && z < pivotZ) {
+        const u = Math.max(0, Math.min(1, (pivotZ - z) / (pivotZ - 0.0225)));
+        w = u;
+        if (y > 0.030 && z > 0.048) {
+          w *= Math.max(0, Math.min(1, (0.034 - y) / 0.005));
+        }
+      }
+      outArr[i] = x;
+      outArr[i + 1] = y - dropM * w;
+      outArr[i + 2] = z;
+    }
+  };
+
+  applyToArray(leafRestPositions, leafGeoRef.attributes.position.array);
+  leafGeoRef.attributes.position.needsUpdate = true;
+  leafGeoRef.computeVertexNormals();
+
+  if (leafEdgesGeoRef && leafEdgesRestPositions) {
+    applyToArray(leafEdgesRestPositions, leafEdgesGeoRef.attributes.position.array);
+    leafEdgesGeoRef.attributes.position.needsUpdate = true;
+  }
+}
+
+function updateCamPressAngle(angleDeg) {
+  state.camAngle = Math.max(5, Math.min(90, angleDeg));
+  if (hornPivotNode) {
+    hornPivotNode.rotation.x = THREE.MathUtils.degToRad(state.camAngle - 90);
+  }
+  deformLeafShoe(state.camAngle);
+
+  const pulse = angleToPulseUs(state.camAngle);
+  const roundedDeg = Math.round(state.camAngle);
+  const slider = document.getElementById('camAngleSlider');
+  if (slider) slider.value = String(roundedDeg);
+
+  let stateText = 'TRAVEL';
+  let stateColor = 'var(--accent)';
+  if (state.camAngle >= 89) {
+    stateText = 'REST';
+    stateColor = 'var(--accent)';
+  } else if (state.camAngle <= 6) {
+    stateText = 'HARD STOP';
+    stateColor = 'var(--danger)';
+  } else if (state.camAngle <= 18) {
+    stateText = 'CLICK';
+    stateColor = 'var(--ok)';
+  }
+
+  document.getElementById('camAngleBadge').textContent = `${roundedDeg}° ${stateText === 'REST' ? 'Rest' : stateText === 'HARD STOP' ? 'Stop' : 'Press'}`;
+  document.getElementById('telPulse').textContent = `${pulse} µs`;
+  document.getElementById('telAngleVal').textContent = `${roundedDeg}°`;
+  const stEl = document.getElementById('telState');
+  stEl.textContent = stateText;
+  stEl.style.color = stateColor;
+
+  const isFree = STEPS[state.stepIdx].pressMode === 'free';
+  document.getElementById('camModeNote').textContent = isFree
+    ? 'Off laptop · dry-run stroke preview'
+    : 'Seated on MacBook · Touch ID press';
+}
+
+function pressAllowed() {
+  return !!STEPS[state.stepIdx].allowPressTest;
+}
+
+function cancelPressTest() {
+  state.pressTestActive = false;
+  state.pressAnimTarget = 90;
+  if (state.camAngle !== 90) updateCamPressAngle(90);
+  const btn = document.getElementById('testPressBtn');
+  if (btn) btn.classList.remove('active');
+}
+
+function seatForPressTest() {
+  state.animPlaying = false;
+  state.animProgress = 1;
+  if (state.explode > 0) {
+    state.explode = 0;
+    document.getElementById('explodeSlider').value = '0';
+    document.getElementById('explodePct').textContent = '0%';
+  }
+  updateAnimatedPoses();
+}
+
+// ============================================================================
+// STEP VISIBILITY, ANIMATIONS, EXPLODE & MATERIAL STATES
+// ============================================================================
+function easeOutCubic(t) {
+  const u = 1 - Math.max(0, Math.min(1, t));
+  return 1 - u * u * u;
+}
+
+function easeInOutQuad(t) {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+function syncStepDefaults() {
+  const step = STEPS[state.stepIdx];
+  state.laptopVisible = !step.hideLaptopDefault;
+  if (step.allowFov) {
+    state.showFovCone = !!step.defaultFov;
+  } else {
+    state.showFovCone = false;
+  }
+}
+
+function applyStepState(replayAnim = false) {
+  const step = STEPS[state.stepIdx];
+  const n = step.n;
+
+  if (!pressAllowed()) cancelPressTest();
+  const canPress = pressAllowed();
+  const pressBtn = document.getElementById('testPressBtn');
+  pressBtn.style.display = canPress ? 'inline-flex' : 'none';
+  pressBtn.setAttribute('aria-pressed', String(!!state.pressTestActive));
+  pressBtn.classList.toggle('active', !!state.pressTestActive);
+  document.getElementById('camTestPanel').classList.toggle('show', canPress);
+  if (canPress) updateCamPressAngle(state.camAngle);
+
+  const fovBtn = document.getElementById('toggleFovBtn');
+  fovBtn.style.display = step.allowFov ? 'inline-flex' : 'none';
+
+  if (replayAnim) {
+    state.animProgress = reducedMotionQuery.matches ? 1 : 0;
+    state.animPlaying = !reducedMotionQuery.matches;
+    state.animStartMs = performance.now();
+  } else {
+    state.animProgress = 1;
+    state.animPlaying = false;
+  }
+
+  document.getElementById('toggleLaptopBtn').classList.toggle('active', state.laptopVisible);
+  document.getElementById('toggleLaptopBtn').setAttribute('aria-pressed', String(state.laptopVisible));
+  document.getElementById('toggleFovBtn').classList.toggle('active', state.showFovCone);
+  document.getElementById('toggleFovBtn').setAttribute('aria-pressed', String(state.showFovCone));
+
+  // MacBook display switches to 1TR Startup Options on Step 9
+  if (screenOverlayMesh && screenOverlayMesh.material) {
+    screenOverlayMesh.material.map = (n === 9) ? screenTex1TR : screenTexOff;
+    screenOverlayMesh.material.emissive.setHex(n === 9 ? 0x162238 : 0x000000);
+    screenOverlayMesh.material.emissiveMap = (n === 9) ? screenTex1TR : null;
+    screenOverlayMesh.material.needsUpdate = true;
+  }
+  laptopGroup.visible = state.laptopVisible;
+
+  // Printed presser parts
+  standGroup.visible = (n === 1 || n >= 5);
+  sliderGroup.visible = (n === 1 || n >= 5);
+  carriageAssemblyGroup.visible = (n >= 1);
+  carriageBodyGroup.visible = true;
+  sg90Group.visible = (n >= 2);
+  sg90ScrewsGroup.visible = (n >= 2);
+  tieCarriageGroup.visible = (n >= 2);
+  sg90LocalPigtail.visible = (n >= 2 && n <= 5);
+
+  hornOffsetGroup.visible = (n === 1 || n >= 3);
+  if (nodeObjects['sg90_horn']) nodeObjects['sg90_horn'].visible = (n >= 3);
+  if (nodeObjects['sg90_spline_screw']) nodeObjects['sg90_spline_screw'].visible = (n >= 3);
+  if (nodeObjects['sg90_spline_screw_slot']) nodeObjects['sg90_spline_screw_slot'].visible = (n >= 3);
+  tieHornGroup.visible = (n >= 3);
+  shaft90ArcGroup.visible = (n === 3);
+
+  leafGroup.visible = (n === 1 || n >= 4);
+  yLockScrewGroup.visible = (n >= 5);
+  xLockScrewGroup.visible = (n >= 5);
+
+  // Camera assembly & wiring
+  cameraAssemblyGroup.visible = (n === 1 || n >= 6);
+  camBaseGroup.visible = (n === 1 || n >= 7);
+  holderUnitGroup.visible = (n === 1 || n >= 6);
+  pcbGroup.visible = (n >= 6);
+  tieTunnelGroup.visible = (n >= 7);
+  tieSaddlesGroup.visible = (n >= 7);
+  tieRightEarGroup.visible = (n >= 7);
+  capGroup.visible = (n >= 8);
+
+  cablesGroup.visible = (n === 7 || n === 8 || n === 9);
+  uartCableGroup.visible = (n === 7 || n === 9);
+  otgCableGroup.visible = (n === 7 || n === 9);
+  servoWiresGroup.visible = (n === 8 || n === 9);
+
+  fovConeGroup.visible = (!!step.allowFov && state.showFovCone);
+
+  updateAnimatedPoses();
+  refreshPartMaterials();
+  rebuildCalloutPills();
+  updateCalloutOverlay();
+}
+
+function updateAnimatedPoses() {
+  if (!glbLoaded) return;
+  const n = STEPS[state.stepIdx].n;
+  const t = easeOutCubic(state.animProgress);
+  const invT = 1 - t;
+  const e = state.explode;
+
+  // Reset structural groups
+  [
+    standGroup, sliderGroup, carriageAssemblyGroup, carriageBodyGroup,
+    sg90Group, sg90ScrewsGroup, hornOffsetGroup, leafGroup,
+    cameraAssemblyGroup, camBaseGroup, holderUnitGroup, holderGroup,
+    keeperGroup, pcbGroup, yLockScrewGroup, xLockScrewGroup,
+    uartCableGroup, otgCableGroup, servoWiresGroup
+  ].forEach(g => g.position.set(0, 0, 0));
+
+  // Reset printed innerPivots to exact CAD world position
+  Object.values(partObjects).forEach(p => {
+    p.innerPivot.rotation.set(0, 0, 0);
+    p.innerPivot.position.copy(p.localCenter);
+  });
+
+  // Step 1: Bench layout of all 8 printed parts flat on Y = 0 mat
+  if (n === 1) {
+    const ySettle = 0.028 * invT;
+    const sc = 1 + 0.22 * e;
+    Object.entries(STEP1_BENCH).forEach(([partId, spec]) => {
+      const po = partObjects[partId];
+      if (!po) return;
+      po.innerPivot.rotation.set(...spec.rot);
+      const bx = MAT_CX + (spec.x - MAT_CX) * sc;
+      const bz = MAT_CZ + (spec.z - MAT_CZ) * sc;
+      // horn_cam lives inside hornPivotGroup whose offset is (0.2844, 0.0325, 0.0434)
+      if (partId === 'horn_cam') {
+        const hp = hornPivotGroup.position;
+        po.innerPivot.position.set(bx - hp.x, po.benchYCenter - hp.y + ySettle, bz - hp.z);
+      } else {
+        po.innerPivot.position.set(bx, po.benchYCenter + ySettle, bz);
+      }
+    });
+    setArrows(null, null);
+    return;
+  }
+
+  // Steps 2..9 animations & vectors
+  if (n === 2) {
+    const p1 = Math.min(1, state.animProgress / 0.65);
+    const p2 = Math.max(0, (state.animProgress - 0.60) / 0.40);
+    sg90Group.position.set(0, -0.028 * (1 - easeOutCubic(p1)), 0);
+    sg90ScrewsGroup.position.set(0.022 * (1 - easeOutCubic(p2)), 0, 0);
+    setArrows(
+      new THREE.Vector3(0.303, 0.004, 0.043), new THREE.Vector3(0.303, 0.024, 0.043),
+      new THREE.Vector3(0.330, 0.0325, 0.052), new THREE.Vector3(0.302, 0.0325, 0.052)
+    );
+  } else if (n === 3) {
+    hornOffsetGroup.position.set(-0.028 * invT, 0, 0);
+    setArrows(new THREE.Vector3(0.252, 0.0325, 0.0434), new THREE.Vector3(0.278, 0.0325, 0.0434));
+  } else if (n === 4) {
+    leafGroup.position.set(-0.042 * invT, 0, 0);
+    setArrows(new THREE.Vector3(0.244, 0.035, 0.058), new THREE.Vector3(0.276, 0.035, 0.058));
+  } else if (n === 5) {
+    const p1 = Math.min(1, state.animProgress / 0.42);
+    const p2 = Math.max(0, Math.min(1, (state.animProgress - 0.38) / 0.42));
+    const p3 = Math.max(0, (state.animProgress - 0.76) / 0.24);
+    sliderGroup.position.set(0, 0, 0.042 * (1 - easeOutCubic(p1)));
+    carriageAssemblyGroup.position.set(0.045 * (1 - easeOutCubic(p2)), 0, 0);
+    yLockScrewGroup.position.set(0, 0.022 * (1 - easeOutCubic(p3)), 0);
+    xLockScrewGroup.position.set(0, 0.022 * (1 - easeOutCubic(p3)), 0);
+    if (state.animProgress < 1 && !state.pressTestActive && state.camAngle >= 89.5) {
+      setArrows(
+        new THREE.Vector3(0.331, 0.022, 0.038), new THREE.Vector3(0.331, 0.022, 0.014),
+        new THREE.Vector3(0.362, 0.034, 0.008), new THREE.Vector3(0.334, 0.034, 0.008)
+      );
+    } else {
+      setArrows(null, null);
+    }
+  } else if (n === 6) {
+    // Shift holder+board down to rest neatly on the bench mat while cam_base is absent
+    holderUnitGroup.position.set(0, -0.043, 0);
+    const p1 = Math.min(1, state.animProgress / 0.58);
+    const p2 = Math.max(0, (state.animProgress - 0.54) / 0.46);
+    pcbGroup.position.set(0, -0.004 * (1 - easeOutCubic(p1)), 0.024 * (1 - easeOutCubic(p1)));
+    keeperGroup.position.set(0, 0, 0.028 * (1 - easeOutCubic(p2)));
+    setArrows(
+      new THREE.Vector3(0.156, 0.044, 0.354), new THREE.Vector3(0.156, 0.068, 0.351),
+      new THREE.Vector3(0.156, 0.012, 0.380), new THREE.Vector3(0.156, 0.012, 0.354)
+    );
+  } else if (n === 7) {
+    const p1 = Math.min(1, state.animProgress / 0.55);
+    const p2 = Math.max(0, (state.animProgress - 0.52) / 0.48);
+    holderUnitGroup.position.set(0, 0.052 * (1 - easeOutCubic(p1)), 0);
+    uartCableGroup.position.set(0, 0, -0.024 * (1 - easeOutCubic(p2)));
+    otgCableGroup.position.set(0, 0, -0.024 * (1 - easeOutCubic(p2)));
+    setArrows(new THREE.Vector3(0.137, 0.088, 0.348), new THREE.Vector3(0.137, 0.058, 0.348));
+  } else if (n === 8) {
+    servoWiresGroup.position.set(0, 0, 0.026 * invT);
+    setArrows(new THREE.Vector3(0.175, 0.068, 0.382), new THREE.Vector3(0.169, 0.062, 0.364));
+  } else if (n === 9) {
+    setArrows(null, null);
+  }
+
+  // Explode offsets (always available when slider > 0)
+  if (e > 0.001) {
+    standGroup.position.x += 0.036 * e;
+    sliderGroup.position.x += 0.036 * e;
+    sliderGroup.position.z += 0.032 * e;
+    sliderGroup.position.y += 0.016 * e;
+    carriageAssemblyGroup.position.x += 0.070 * e;
+    carriageAssemblyGroup.position.y += 0.036 * e;
+    carriageAssemblyGroup.position.z += 0.032 * e;
+    sg90Group.position.y -= 0.024 * e;
+    sg90ScrewsGroup.position.x += 0.022 * e;
+    hornOffsetGroup.position.x -= 0.028 * e;
+    leafGroup.position.x -= 0.038 * e;
+    yLockScrewGroup.position.y += 0.020 * e;
+    xLockScrewGroup.position.y += 0.020 * e;
+
+    camBaseGroup.position.z += 0.020 * e;
+    holderGroup.position.y += 0.048 * e;
+    pcbGroup.position.y += 0.056 * e;
+    pcbGroup.position.z += 0.048 * e;
+    keeperGroup.position.z += 0.064 * e;
+  }
+}
+
+function refreshPartMaterials() {
+  if (!glbLoaded) return;
+  const step = STEPS[state.stepIdx];
+  const primarySet = new Set(step.activePrimary || []);
+  const secondarySet = new Set(step.activeSecondary || []);
+  const isLight = state.theme === 'light';
+  const slateHex = isLight ? 0x94a3b8 : 0x6e7785;
+  const amberHex = 0xE69F00;
+  const tealHex = 0x009E73;
+
+  Object.entries(partObjects).forEach(([id, obj]) => {
+    const isFocused = state.focusedPart === id;
+    const isPrim = primarySet.has(id);
+    const isSec = secondarySet.has(id) || id === 'leaf_shoe';
+
+    if (isFocused) {
+      obj.baseMat.color.setHex(0x38bdf8);
+      obj.baseMat.emissive.setHex(0x0284c7);
+      obj.baseMat.emissiveIntensity = 0.35;
+      obj.baseMat.transparent = false;
+      obj.baseMat.opacity = 1.0;
+      obj.edges.material.color.setHex(0xe0f2fe);
+      obj.edges.material.opacity = 0.92;
+    } else if (!isPrim && !secondarySet.has(id) && state.xrayInstalled) {
+      obj.baseMat.color.setHex(id === 'leaf_shoe' ? tealHex : slateHex);
+      obj.baseMat.emissive.setHex(0x000000);
+      obj.baseMat.emissiveIntensity = 0.0;
+      obj.baseMat.transparent = true;
+      obj.baseMat.opacity = 0.24;
+      obj.edges.material.color.setHex(isLight ? 0x475569 : 0x94a3b8);
+      obj.edges.material.opacity = 0.36;
+    } else if (isPrim || secondarySet.has(id)) {
+      const col = isSec ? tealHex : amberHex;
+      obj.baseMat.color.setHex(col);
+      obj.baseMat.emissive.setHex(col);
+      obj.baseMat.emissiveIntensity = 0.12;
+      obj.baseMat.transparent = false;
+      obj.baseMat.opacity = 1.0;
+      obj.edges.material.color.setHex(0x0f172a);
+      obj.edges.material.opacity = 0.65;
+    } else {
+      const col = id === 'leaf_shoe' ? tealHex : slateHex;
+      obj.baseMat.color.setHex(col);
+      obj.baseMat.emissive.setHex(0x000000);
+      obj.baseMat.emissiveIntensity = 0.0;
+      obj.baseMat.transparent = false;
+      obj.baseMat.opacity = 1.0;
+      obj.edges.material.color.setHex(isLight ? 0x334155 : 0x0f172a);
+      obj.edges.material.opacity = isLight ? 0.36 : 0.30;
+    }
+    obj.baseMat.needsUpdate = true;
+  });
+
+  // Highlight active step screws/ties cleanly
+  const highlightScrews = (grp, active) => {
+    grp.traverse(c => {
+      if (c.isMesh && (c.name === 'screwShaft' || c.name === 'screwHead')) {
+        c.material = active ? screwActiveMat : steelMat;
+      }
+    });
+  };
+  highlightScrews(yLockScrewGroup, step.n === 5);
+  highlightScrews(xLockScrewGroup, step.n === 5);
+
+  const highlightTie = (grp, active) => {
+    grp.traverse(c => {
+      if (c.isMesh) c.material = active ? tieActiveMat : tieMat;
+    });
+  };
+  highlightTie(tieCarriageGroup, step.n === 2);
+  highlightTie(tieHornGroup, step.n === 3);
+  highlightTie(tieTunnelGroup, step.n === 7);
+  highlightTie(tieSaddlesGroup, step.n === 7);
+  highlightTie(tieRightEarGroup, step.n === 7);
+}
+
+// ============================================================================
+// COLLISION-FREE 3D CALLOUT PILLS & SVG LEADER LINES (28-iteration relaxation)
+// ============================================================================
+const calloutSvg = document.getElementById('calloutSvg');
+const calloutPillsHost = document.getElementById('calloutPills');
+let activeCalloutItems = [];
+
+function resolveAnchorWorld(spec) {
+  const parts = spec.split(':');
+  const kind = parts[0];
+  if (kind === 'part') {
+    const pid = parts[1];
+    const mode = parts[2] || 'ctr';
+    const po = partObjects[pid];
+    if (!po) return null;
+    po.mesh.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(po.mesh);
+    const c = new THREE.Vector3();
+    box.getCenter(c);
+    if (mode === 'top') c.y = box.max.y;
+    return c;
+  }
+  if (kind === 'world') {
+    const xyz = parts[1].split(',').map(Number);
+    const v = new THREE.Vector3(xyz[0], xyz[1], xyz[2]);
+    // Apply Step 6 vertical bench offset for holder-unit callouts
+    if (STEPS[state.stepIdx].n === 6) v.y += holderUnitGroup.position.y;
+    return v;
+  }
+  return null;
+}
+
+function rebuildCalloutPills() {
+  const step = STEPS[state.stepIdx];
+  calloutPillsHost.innerHTML = '';
+  calloutSvg.innerHTML = '';
+  activeCalloutItems = [];
+  const isCompact = step.n === 1;
+
+  (step.labels || []).forEach(def => {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'callout-pill' + (isCompact ? ' compact' : '');
+    pill.style.borderColor = def.color;
+    pill.innerHTML = `<span class="callout-dot" style="background:${def.color}"></span><span>${def.title}</span>${(!isCompact && def.sub) ? `<span class="callout-sub">· ${def.sub}</span>` : ''}`;
+    pill.onclick = () => {
+      if (def.partId) focusPart(def.partId, false);
+    };
+    calloutPillsHost.appendChild(pill);
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('stroke', def.color);
+    line.setAttribute('stroke-width', '1.6');
+    line.setAttribute('stroke-opacity', '0.88');
+    calloutSvg.appendChild(line);
+
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('r', '3.3');
+    dot.setAttribute('fill', def.color);
+    dot.setAttribute('stroke', '#0b0f17');
+    dot.setAttribute('stroke-width', '1.3');
+    calloutSvg.appendChild(dot);
+
+    activeCalloutItems.push({ def, pill, line, dot });
+  });
+}
+
+function updateCalloutOverlay() {
+  if (!glbLoaded || activeCalloutItems.length === 0) return;
+  const wrapRect = canvasWrap.getBoundingClientRect();
+  const W = wrapRect.width;
+  const H = wrapRect.height;
+  if (W < 40 || H < 40) return;
+
+  const forbidden = [];
+  ['.hud-top-left .hud-card', '.hud-top-right .cam-test-panel.show', '.hud-bottom'].forEach(sel => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      forbidden.push({
+        x0: r.left - wrapRect.left - 6,
+        y0: r.top - wrapRect.top - 6,
+        x1: r.right - wrapRect.left + 6,
+        y1: r.bottom - wrapRect.top + 6
+      });
+    }
+  });
+
+  const nodes = [];
+  const proj = new THREE.Vector3();
+  activeCalloutItems.forEach(item => {
+    const wPos = resolveAnchorWorld(item.def.anchor);
+    if (!wPos) {
+      item.pill.style.display = 'none';
+      item.line.style.display = 'none';
+      item.dot.style.display = 'none';
+      return;
+    }
+    proj.copy(wPos).project(camera);
+    if (proj.z > 1 || proj.z < -1) {
+      item.pill.style.display = 'none';
+      item.line.style.display = 'none';
+      item.dot.style.display = 'none';
+      return;
+    }
+    item.pill.style.display = 'inline-flex';
+    item.line.style.display = 'block';
+    item.dot.style.display = 'block';
+    const ax = (proj.x * 0.5 + 0.5) * W;
+    const ay = (-proj.y * 0.5 + 0.5) * H;
+    const pw = item.pill.offsetWidth || 120;
+    const ph = item.pill.offsetHeight || 26;
+    const pref = item.def.pref || [0, -30];
+    const scalePref = W < 540 ? 0.65 : 1.0;
+    const tx = ax + pref[0] * scalePref - pw / 2;
+    const ty = ay + pref[1] * scalePref - ph / 2;
+    nodes.push({ item, ax, ay, x: tx, y: ty, tx, ty, w: pw, h: ph });
+  });
+
+  const pad = 8;
+  const clampNode = nd => {
+    nd.x = Math.max(pad, Math.min(W - nd.w - pad, nd.x));
+    nd.y = Math.max(pad, Math.min(H - nd.h - pad, nd.y));
+  };
+  nodes.forEach(clampNode);
+
+  // 36-iteration overlap relaxation pass
+  for (let it = 0; it < 36; it++) {
+    nodes.forEach(nd => {
+      nd.x += (nd.tx - nd.x) * 0.08;
+      nd.y += (nd.ty - nd.y) * 0.08;
+    });
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const gap = 10;
+        const ox = Math.min(a.x + a.w + gap, b.x + b.w + gap) - Math.max(a.x, b.x);
+        const oy = Math.min(a.y + a.h + gap, b.y + b.h + gap) - Math.max(a.y, b.y);
+        if (ox > 0 && oy > 0) {
+          if (oy < ox * 1.15) {
+            const dy = (a.y + a.h / 2) <= (b.y + b.h / 2) ? -oy * 0.55 : oy * 0.55;
+            a.y += dy; b.y -= dy;
+          } else {
+            const dx = (a.x + a.w / 2) <= (b.x + b.w / 2) ? -ox * 0.55 : ox * 0.55;
+            a.x += dx; b.x -= dx;
+          }
+        }
+      }
+    }
+    nodes.forEach(nd => {
+      forbidden.forEach(fb => {
+        const ox = Math.min(nd.x + nd.w, fb.x1) - Math.max(nd.x, fb.x0);
+        const oy = Math.min(nd.y + nd.h, fb.y1) - Math.max(nd.y, fb.y0);
+        if (ox > 0 && oy > 0) {
+          if (fb.y0 < H * 0.45 && fb.y1 + nd.h + 12 < H) {
+            nd.y = fb.y1 + 4;
+          } else if (fb.y1 > H * 0.55 && fb.y0 - nd.h - 12 > 0) {
+            nd.y = fb.y0 - nd.h - 4;
+          } else {
+            const choices = [
+              { d: fb.y1 - nd.y, fn: () => { nd.y = fb.y1 + 3; } },
+              { d: nd.y + nd.h - fb.y0, fn: () => { nd.y = fb.y0 - nd.h - 3; } },
+              { d: fb.x1 - nd.x, fn: () => { nd.x = fb.x1 + 3; } },
+              { d: nd.x + nd.w - fb.x0, fn: () => { nd.x = fb.x0 - nd.w - 3; } }
+            ].filter(c => c.d > 0);
+            if (choices.length) {
+              choices.sort((u, v) => u.d - v.d);
+              choices[0].fn();
+            }
+          }
+        }
+      });
+      clampNode(nd);
+    });
+  }
+
+  nodes.forEach(nd => {
+    nd.item.pill.style.transform = `translate3d(${nd.x.toFixed(1)}px, ${nd.y.toFixed(1)}px, 0)`;
+    const cx = Math.max(nd.x, Math.min(nd.x + nd.w, nd.ax));
+    const cy = Math.max(nd.y, Math.min(nd.y + nd.h, nd.ay));
+    nd.item.line.setAttribute('x1', nd.ax.toFixed(1));
+    nd.item.line.setAttribute('y1', nd.ay.toFixed(1));
+    nd.item.line.setAttribute('x2', cx.toFixed(1));
+    nd.item.line.setAttribute('y2', cy.toFixed(1));
+    nd.item.dot.setAttribute('cx', nd.ax.toFixed(1));
+    nd.item.dot.setAttribute('cy', nd.ay.toFixed(1));
+  });
+}
+
+// ============================================================================
+// CAMERA PRESETS & TWEENS
+// ============================================================================
+function getCameraPreset(presetName) {
+  let raw;
+  if (presetName === 'topdown') {
+    raw = { pos: [0.165, 0.78, 0.185], target: [0.165, 0.01, 0.175] };
+  } else if (presetName === 'presser') {
+    raw = { pos: [0.39, 0.11, 0.145], target: [0.298, 0.028, 0.032] };
+  } else if (presetName === 'camera') {
+    raw = { pos: [0.25, 0.145, 0.475], target: [0.156, 0.074, 0.344] };
+  } else if (presetName === 'full') {
+    raw = { pos: [0.515, 0.335, 0.645], target: [0.162, 0.078, 0.188] };
+  } else {
+    const s = STEPS[state.stepIdx];
+    raw = { pos: s.camPos, target: s.camTarget };
+  }
+  const pos = new THREE.Vector3(...raw.pos);
+  const target = new THREE.Vector3(...raw.target);
+  if (camera.aspect < 1.15) {
+    const scale = presetName === 'topdown'
+      ? Math.min(1.25, 1.05 / Math.max(0.75, camera.aspect))
+      : Math.min(1.38, 1.14 / Math.max(0.72, camera.aspect));
+    const delta = pos.clone().sub(target).multiplyScalar(scale);
+    pos.copy(target).add(delta);
+  }
+  return { pos, target };
+}
+
+function setActivePreset(name) {
+  state.preset = name || '';
+  document.querySelectorAll('#presetBar .btn').forEach(b => {
+    const active = b.dataset.preset === state.preset;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
+  syncUrlQuery();
+}
+
+function tweenCamera(targetPos, targetLook, ms = 640) {
+  if (reducedMotionQuery.matches) {
+    state.camTween = null;
+    camera.position.copy(targetPos);
+    controls.target.copy(targetLook);
+    controls.update();
+    return;
+  }
+  state.camTween = {
+    startMs: performance.now(),
+    duration: ms,
+    p0: camera.position.clone(),
+    p1: targetPos.clone(),
+    t0: controls.target.clone(),
+    t1: targetLook.clone()
+  };
+}
+
+function snapCameraToPreset(presetName) {
+  const pr = getCameraPreset(presetName);
+  state.camTween = null;
+  camera.position.copy(pr.pos);
+  controls.target.copy(pr.target);
+  controls.update();
+  setActivePreset(presetName);
+  updateCalloutOverlay();
+}
+
+// ============================================================================
+// UI RENDERING & EVENTS
+// ============================================================================
+let currentPartGroup = 'All';
+
+function updateProgressUI() {
+  const count = STEPS.filter(s => !!doneMap[s.n]).length;
+  document.getElementById('progressPill').textContent = `${count} / 9 done`;
+  document.querySelectorAll('.pill').forEach((el, idx) => {
+    el.classList.toggle('done', !!doneMap[idx + 1]);
+    el.classList.toggle('active', idx === state.stepIdx);
+    el.setAttribute('aria-current', idx === state.stepIdx ? 'step' : 'false');
+  });
+}
+
+function renderStepUI() {
+  const s = STEPS[state.stepIdx];
+  document.getElementById('hudStepTag').textContent = `STEP ${s.n} / 9`;
+  document.getElementById('hudStepTitle').textContent = s.title;
+  document.getElementById('stepGroupLabel').textContent = `STEP ${s.n} OF 9 · ${s.group.toUpperCase()}`;
+  document.getElementById('stepTitle').textContent = s.title;
+  document.getElementById('vectorLabel').textContent = s.fitDir;
+  document.getElementById('gotchaText').textContent = s.stop;
+  document.getElementById('doneWhenText').textContent = s.doneWhen;
+  document.getElementById('footerCounter').textContent = `Step ${s.n} of 9`;
+  document.getElementById('prevBtn').disabled = state.stepIdx === 0;
+  document.getElementById('nextBtn').disabled = state.stepIdx === STEPS.length - 1;
+
+  const chk = document.getElementById('stepDoneCheck');
+  const chkLbl = document.getElementById('stepCheckLabel');
+  chk.checked = !!doneMap[s.n];
+  chkLbl.classList.toggle('checked', chk.checked);
+
+  const pList = document.getElementById('stepPartsList');
+  pList.innerHTML = '';
+  (s.partsCards || []).forEach(c => {
+    const card = document.createElement(c.focusId ? 'button' : 'div');
+    if (c.focusId) card.type = 'button';
+    card.className = 'step-part-card' + (c.focusId ? ' clickable' : '');
+    card.innerHTML = `
+      <div class="part-card-top">
+        <div class="part-card-name">
+          <span class="swatch" style="background:${c.color}"></span>
+          <span>${c.name}</span>
+          ${c.stl ? `<span class="part-card-stl">(${c.stl})</span>` : ''}
+        </div>
+        <span class="source-pill ${c.kind}">${c.source}</span>
+      </div>
+      <div class="part-card-hint">${c.hint}</div>
+    `;
+    if (c.focusId) {
+      card.onclick = () => focusPart(c.focusId, true);
+    }
+    pList.appendChild(card);
+  });
+
+  const ol = document.getElementById('actionsList');
+  ol.innerHTML = '';
+  s.actions.forEach((act, idx) => {
+    const li = document.createElement('li');
+    const num = document.createElement('span');
+    num.className = 'act-num';
+    num.textContent = String(idx + 1);
+    const txt = document.createElement('span');
+    txt.textContent = act;
+    li.append(num, txt);
+    ol.appendChild(li);
+  });
+
+  const ctx = document.getElementById('ctxControls');
+  ctx.innerHTML = '';
+  if (s.allowFov) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn' + (state.showFovCone ? ' active' : '');
+    btn.textContent = state.showFovCone ? 'Hide 53° × 41° FOV Cone' : 'Show 53° × 41° FOV Cone';
+    btn.onclick = () => {
+      state.showFovCone = !state.showFovCone;
+      applyStepState(false);
+      renderStepUI();
+    };
+    ctx.appendChild(btn);
+  }
+  if (s.allowPressTest) {
+    const pBtn = document.createElement('button');
+    pBtn.type = 'button';
+    pBtn.className = 'btn press-btn' + (state.pressTestActive ? ' active' : '');
+    pBtn.textContent = state.pressTestActive ? 'Return to 90° Rest' : 'Simulate 90° → 8° Press';
+    pBtn.onclick = () => togglePressTest();
+    ctx.appendChild(pBtn);
+  }
+
+  updateProgressUI();
+}
+
+function renderPartsList() {
+  const q = (document.getElementById('partsSearch').value || '').trim().toLowerCase();
+  const list = document.getElementById('partsList');
+  list.innerHTML = '';
+
+  PARTS_CATALOG.filter(p => {
+    if (currentPartGroup !== 'All' && p.group !== currentPartGroup) return false;
+    if (!q) return true;
+    return p.tag.toLowerCase().includes(q)
+      || p.name.toLowerCase().includes(q)
+      || p.stl.toLowerCase().includes(q)
+      || p.material.toLowerCase().includes(q)
+      || p.looksLike.toLowerCase().includes(q)
+      || p.cue.toLowerCase().includes(q);
+  }).forEach(p => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'part-row' + (state.focusedPart === p.id ? ' selected' : '');
+    row.innerHTML = `
+      <div class="part-row-top">
+        <div class="part-name">
+          <span class="part-tag-chip" style="background:${p.color}">${p.tag}</span>
+          <span>${p.name}</span>
+          <span class="part-card-stl">(${p.stl})</span>
+        </div>
+        <div class="part-dims">${p.group} · ${p.bboxMm.join('×')} mm · ${p.massG} g · ${p.material}</div>
+      </div>
+      <div class="part-desc">${p.looksLike}</div>
+      <div class="part-giveaway"><strong>Visual cue:</strong> ${p.cue}</div>
+    `;
+    row.onclick = () => focusPart(p.id, true);
+    list.appendChild(row);
+  });
+}
+
+function focusPart(partId, jumpCamera = true) {
+  if (!partId || !PARTS_BY_ID[partId]) {
+    state.focusedPart = null;
+    document.getElementById('partFocusChip').classList.remove('show');
+    refreshPartMaterials();
+    renderPartsList();
+    return;
+  }
+  state.focusedPart = partId;
+  const info = PARTS_BY_ID[partId];
+  document.getElementById('focusSwatch').style.background = '#38bdf8';
+  document.getElementById('focusName').textContent = `[${info.tag}] ${info.name} (${info.stl})`;
+  document.getElementById('focusMeta').textContent = `${info.bboxMm.join('×')} mm · ${info.massG} g`;
+  document.getElementById('partFocusChip').classList.add('show');
+
+  if (jumpCamera && partObjects[partId]) {
+    const po = partObjects[partId];
+    if (!po.mesh.visible || !po.innerPivot.parent.visible) {
+      // If part isn't visible in the current step, switch to Step 1 bench view so the user sees it
+      goToStep(0, false);
+    }
+    po.mesh.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(po.mesh);
+    const ctr = new THREE.Vector3();
+    const sz = new THREE.Vector3();
+    box.getCenter(ctr);
+    box.getSize(sz);
+    const dist = Math.max(0.145, sz.length() * 2.3);
+    const off = new THREE.Vector3(0.55, 0.58, 0.72).normalize().multiplyScalar(dist);
+    tweenCamera(ctr.clone().add(off), ctr);
+    setActivePreset('');
+  }
+  refreshPartMaterials();
+  renderPartsList();
+}
+
+function goToStep(idx, animate = true) {
+  cancelPressTest();
+  state.stepIdx = Math.max(0, Math.min(STEPS.length - 1, idx));
+  syncStepDefaults();
+  applyStepState(animate);
+  renderStepUI();
+  setActivePreset('step');
+  const pr = getCameraPreset('step');
+  tweenCamera(pr.pos, pr.target);
+}
+
+function togglePressTest() {
+  if (!pressAllowed()) { cancelPressTest(); return; }
+  if (!state.pressTestActive) seatForPressTest();
+  state.pressTestActive = !state.pressTestActive;
+  state.pressAnimTarget = state.pressTestActive ? 8 : 90;
+  document.getElementById('testPressBtn').classList.toggle('active', state.pressTestActive);
+  document.getElementById('testPressBtn').setAttribute('aria-pressed', String(state.pressTestActive));
+  renderStepUI();
+}
+
+function applyTheme(theme) {
+  state.theme = theme === 'light' ? 'light' : 'dark';
+  const isLight = state.theme === 'light';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').textContent = isLight ? 'Dark' : 'Light';
+
+  deskMat.map = buildDeskTexture(isLight);
+  deskMat.needsUpdate = true;
+  deskLabelMeshes.forEach(({ mat, spec }) => {
+    mat.map = drawDeskLabelTexture(spec.text, isLight ? spec.lightFg : spec.fg, isLight);
+    mat.needsUpdate = true;
+  });
+
+  fovConeLineMat.color.setHex(isLight ? 0x0369a1 : 0x38bdf8);
+  fovConeFillMat.color.setHex(isLight ? 0x0369a1 : 0x38bdf8);
+  fovConeFillMat.opacity = isLight ? 0.11 : 0.09;
+  slideArrowMat.color.setHex(isLight ? 0x0369a1 : 0x38bdf8);
+  slideArrowMat.emissive.setHex(isLight ? 0x075985 : 0x0284c7);
+
+  refreshPartMaterials();
+  syncUrlQuery();
+}
+
+function setActiveTab(tabName, moveFocus = false) {
+  const valid = ['steps', 'parts', 'wiring'].includes(tabName) ? tabName : 'steps';
+  state.tab = valid;
+  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+  tabBtns.forEach(b => {
+    const active = b.dataset.tab === valid;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+    b.setAttribute('tabindex', active ? '0' : '-1');
+    if (active && moveFocus) b.focus();
+  });
+  document.querySelectorAll('.tab-content').forEach(tc => {
+    tc.classList.toggle('active', tc.id === `tab-${valid}`);
+  });
+}
+
+// Build Step Pills (1..9)
+const pillsWrap = document.getElementById('stepPills');
+STEPS.forEach((s, idx) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pill';
+  btn.textContent = String(s.n);
+  btn.title = `${s.n}. ${s.title}`;
+  btn.setAttribute('aria-label', `Step ${s.n}: ${s.title}`);
+  btn.onclick = () => goToStep(idx, true);
+  pillsWrap.appendChild(btn);
+});
+
+// Wire ARIA Tabs + Keyboard Navigation
+const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+tabBtns.forEach((btn, idx) => {
+  btn.onclick = () => setActiveTab(btn.dataset.tab, false);
+  btn.addEventListener('keydown', e => {
+    let next = null;
+    if (e.key === 'ArrowRight') next = (idx + 1) % tabBtns.length;
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + tabBtns.length) % tabBtns.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabBtns.length - 1;
+    if (next !== null) {
+      e.preventDefault();
+      setActiveTab(tabBtns[next].dataset.tab, true);
+    }
+  });
+});
+
+document.querySelectorAll('#tab-parts [data-group]').forEach(btn => {
+  btn.onclick = () => {
+    currentPartGroup = btn.dataset.group;
+    document.querySelectorAll('#tab-parts [data-group]').forEach(b => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    renderPartsList();
+  };
+});
+document.getElementById('partsSearch').addEventListener('input', renderPartsList);
+
+document.getElementById('prevBtn').onclick = () => goToStep(state.stepIdx - 1, true);
+document.getElementById('nextBtn').onclick = () => goToStep(state.stepIdx + 1, true);
+document.getElementById('stepDoneCheck').onchange = e => {
+  const n = STEPS[state.stepIdx].n;
+  doneMap[n] = e.target.checked;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(doneMap)); } catch {}
+  renderStepUI();
+};
+
+document.getElementById('replayBtn').onclick = () => {
+  cancelPressTest();
+  if (reducedMotionQuery.matches) {
+    state.animProgress = 1;
+    state.animPlaying = false;
+    updateAnimatedPoses();
+    return;
+  }
+  state.animProgress = 0;
+  state.animPlaying = true;
+  state.animStartMs = performance.now();
+};
+
+document.getElementById('explodeSlider').oninput = e => {
+  state.explode = parseFloat(e.target.value) / 100;
+  if (state.explode > 0.001) cancelPressTest();
+  document.getElementById('explodePct').textContent = `${e.target.value}%`;
+  updateAnimatedPoses();
+};
+
+document.getElementById('toggleLaptopBtn').onclick = () => {
+  state.laptopVisible = !state.laptopVisible;
+  applyStepState(false);
+};
+
+document.getElementById('toggleXrayBtn').onclick = e => {
+  state.xrayInstalled = !state.xrayInstalled;
+  e.target.classList.toggle('active', state.xrayInstalled);
+  e.target.setAttribute('aria-pressed', String(state.xrayInstalled));
+  applyStepState(false);
+};
+
+document.getElementById('toggleFovBtn').onclick = () => {
+  state.showFovCone = !state.showFovCone;
+  applyStepState(false);
+  renderStepUI();
+};
+
+document.getElementById('themeBtn').onclick = () => {
+  applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+};
+
+document.getElementById('clearFocusBtn').onclick = () => focusPart(null, false);
+
+document.querySelectorAll('#presetBar .btn').forEach(btn => {
+  btn.onclick = () => {
+    const pName = btn.dataset.preset;
+    setActivePreset(pName);
+    const pr = getCameraPreset(pName);
+    tweenCamera(pr.pos, pr.target);
+  };
+});
+
+document.getElementById('testPressBtn').onclick = () => togglePressTest();
+document.getElementById('camAngleSlider').oninput = e => {
+  const val = parseFloat(e.target.value);
+  if (!pressAllowed()) { e.target.value = '90'; cancelPressTest(); return; }
+  if (val < 90) seatForPressTest();
+  state.pressAnimTarget = val;
+  state.pressTestActive = val < 45;
+  document.getElementById('testPressBtn').classList.toggle('active', state.pressTestActive);
+  document.getElementById('testPressBtn').setAttribute('aria-pressed', String(state.pressTestActive));
+  updateCamPressAngle(val);
+};
+
+// Click in 3D viewport to focus any printed part
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downPos = { x: 0, y: 0 };
+renderer.domElement.addEventListener('pointerdown', e => {
+  downPos = { x: e.clientX, y: e.clientY };
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const targets = Object.values(partObjects).map(o => o.mesh).filter(m => m.visible);
+  const hits = raycaster.intersectObjects(targets, false);
+  if (hits.length > 0 && hits[0].object.userData.partId) {
+    focusPart(hits[0].object.userData.partId, false);
+  }
+});
+
+// ArrowLeft / ArrowRight step navigation
+window.addEventListener('keydown', e => {
+  const active = document.activeElement;
+  if (active && (['INPUT', 'TEXTAREA'].includes(active.tagName) || active.getAttribute('role') === 'tab')) return;
+  if (e.key === 'ArrowLeft') goToStep(state.stepIdx - 1, true);
+  if (e.key === 'ArrowRight') goToStep(state.stepIdx + 1, true);
+});
+
+// Resize handling
+const resizeObserver = new ResizeObserver(() => {
+  const w = canvasWrap.clientWidth;
+  const h = canvasWrap.clientHeight;
+  if (w > 0 && h > 0) {
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    updateCalloutOverlay();
+  }
+});
+resizeObserver.observe(canvasWrap);
+
+// Main Animation Loop (pauses cleanly when document.hidden is true)
+let rafId = null;
+function scheduleFrame() {
+  if (!document.hidden && rafId === null) {
+    rafId = requestAnimationFrame(animate);
+  }
+}
+
+function animate(now) {
+  rafId = null;
+  if (document.hidden) return;
+
+  if (state.animPlaying) {
+    const p = Math.min(1, (now - state.animStartMs) / state.animDurationMs);
+    state.animProgress = p;
+    updateAnimatedPoses();
+    if (p >= 1) state.animPlaying = false;
+  }
+
+  pulseActiveArrows(now);
+
+  if (Math.abs(state.camAngle - state.pressAnimTarget) > 0.15) {
+    const stepFrac = reducedMotionQuery.matches ? 1.0 : 0.14;
+    updateCamPressAngle(state.camAngle + (state.pressAnimTarget - state.camAngle) * stepFrac);
+  } else if (state.camAngle !== state.pressAnimTarget) {
+    updateCamPressAngle(state.pressAnimTarget);
+  }
+
+  if (state.camTween) {
+    const tw = state.camTween;
+    const p = Math.min(1, (now - tw.startMs) / tw.duration);
+    const e = easeInOutQuad(p);
+    camera.position.lerpVectors(tw.p0, tw.p1, e);
+    controls.target.lerpVectors(tw.t0, tw.t1, e);
+    if (p >= 1) state.camTween = null;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+  updateCalloutOverlay();
+  scheduleFrame();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && rafId !== null) {
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  } else if (!document.hidden) {
+    scheduleFrame();
+  }
+});
+
+// Boot UI + Inspection Hook
+window.__ASSEMBLE_VIEWER__ = {
+  getState: () => ({
+    loaded: glbLoaded,
+    step: STEPS[state.stepIdx].n,
+    preset: state.preset,
+    theme: state.theme,
+    tab: state.tab,
+    camAngle: state.camAngle,
+    pulseUs: angleToPulseUs(state.camAngle),
+    hornRotationXDeg: hornPivotNode ? THREE.MathUtils.radToDeg(hornPivotNode.rotation.x) : null,
+    laptopVisible: state.laptopVisible,
+    xrayInstalled: state.xrayInstalled,
+    showFovCone: state.showFovCone,
+    explode: state.explode,
+    focusedPart: state.focusedPart,
+    animating: rafId !== null,
+    nodeCount: Object.keys(nodeObjects).length
+  }),
+  goToStep: (n, anim = false) => { goToStep(n - 1, anim); snapCameraToPreset(state.preset); },
+  setPreset: (p) => snapCameraToPreset(p),
+  setTheme: (th) => applyTheme(th),
+  setTab: (tb) => setActiveTab(tb, false),
+  setAngle: (deg) => {
+    if (!pressAllowed()) return;
+    seatForPressTest();
+    state.pressAnimTarget = deg;
+    state.pressTestActive = deg < 45;
+    updateCamPressAngle(deg);
+    renderStepUI();
+  },
+  setFovCone: (val) => {
+    state.showFovCone = !!val;
+    applyStepState(false);
+    renderStepUI();
+  },
+  setExplode: (pct) => {
+    state.explode = Math.max(0, Math.min(1, pct / 100));
+    document.getElementById('explodeSlider').value = String(pct);
+    document.getElementById('explodePct').textContent = `${pct}%`;
+    updateAnimatedPoses();
+  },
+  setXray: (val) => {
+    state.xrayInstalled = !!val;
+    document.getElementById('toggleXrayBtn').classList.toggle('active', state.xrayInstalled);
+    applyStepState(false);
+  }
+};
+
+applyTheme(state.theme);
+setActiveTab(state.tab, false);
+renderStepUI();
+renderPartsList();
+loadRigScene();
+scheduleFrame();
+</script>
+
+<script>
+// CDN / module boot watchdog
+setTimeout(function () {
+  if (!window.__ASSEMBLE_3D_BOOTED__) {
+    var overlay = document.getElementById('loadingOverlay');
+    if (overlay && !overlay.classList.contains('hidden')) {
+      overlay.innerHTML = '<span>3D viewer did not start (CDN blocked or WebGL disabled).</span><a href="./index.html">Open 2D wiring and CLI guide</a>';
+    }
+  }
+}, 8000);
+</script>
+</body>
+</html>

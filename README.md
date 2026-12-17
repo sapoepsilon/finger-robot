@@ -3,10 +3,11 @@
 One Freenove ESP32-S3-WROOM CAM (`FNK0085`) board gives laptops a live screen camera, an SG90 Touch ID/power presser, and a native USB-OTG keyboard and absolute mouse over USB-UART or BLE.
 
 [![Interactive 3D Guide](https://img.shields.io/badge/Live_3D_Guide-sapoepsilon.github.io%2Ffinger--robot-108174?style=for-the-badge)](https://sapoepsilon.github.io/finger-robot/)
+[![3D Assembly Guide](https://img.shields.io/badge/3D_Assembly-sapoepsilon.github.io%2Ffinger--robot%2Fassemble.html-b45309?style=for-the-badge)](https://sapoepsilon.github.io/finger-robot/assemble.html)
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1e293b?style=for-the-badge)](skills/finger-robot/SKILL.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-3D wiring and usage guide: [sapoepsilon.github.io/finger-robot](https://sapoepsilon.github.io/finger-robot/)
+3D wiring and usage guide: [sapoepsilon.github.io/finger-robot](https://sapoepsilon.github.io/finger-robot/) · 3D step-by-step assembly guide: [sapoepsilon.github.io/finger-robot/assemble.html](https://sapoepsilon.github.io/finger-robot/assemble.html)
 
 ## What it does
 
@@ -114,6 +115,7 @@ cp -R "$(pwd)/skills/finger-robot" /path/to/your-project/.claude/skills/finger-r
 | [`hardware/build_scene_glb.py`](hardware/build_scene_glb.py) | Three.js scene and hotspot metadata builder |
 | [`skills/finger-robot/SKILL.md`](skills/finger-robot/SKILL.md) | Agent skill with wiring, full CLI table, safety gates, and 1TR runbook |
 | [`docs/`](docs/) | Static files for the [3D guide](https://sapoepsilon.github.io/finger-robot/) |
+| [`docs/assemble.html`](docs/assemble.html) | Interactive Three.js [3D step-by-step assembly guide](https://sapoepsilon.github.io/finger-robot/assemble.html) |
 
 ## Hardware files (`hardware/v4.1b/stls/`)
 
