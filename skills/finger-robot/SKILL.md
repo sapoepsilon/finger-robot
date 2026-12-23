@@ -107,6 +107,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 |---|---|
 | `hid status` | Check `usb_ready=0\|1` without blocking; when it is `0`, `suspended`, `wake` (host allows remote wakeup), and `busy` (host has not collected the last report) say why |
 | `hid type <text...>` | Type literal text (joins args with spaces; supports `\n`, `\t`, `\\`) |
+| `hid type --stdin` | Type text read from stdin, or from a hidden prompt on a terminal; never prints it and drops one trailing newline. Use this for passwords: command arguments show up in the process list and shell history |
 | `hid key <combos...>` | Tap keys or chords (`enter`, `tab`, `esc`, `left`, `right`, `up`, `down`, `backspace`, `delete`, `f1`..`f12`, `cmd+space`, `ctrl+alt+del`, `shift+tab`) |
 | `hid keydown <combo>` / `hid keyup <combo>` | Press or release a key or chord |
 | `hid hold <combo> [--ms 1000]` | Hold key or chord for `ms` (`10..15000`, default `1000`), then release |
@@ -159,14 +160,14 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
    rig snap --out /tmp/screen.jpg      # Verify Recovery / OS boot or confirmation prompt
    ```
    If `[Startup Disk...] [macOS Recovery]` appears, verify selection with `snap`, then run `rig hid key enter` or click `macOS Recovery` and `snap` again.
-4. Authenticate 1TR Recovery (`<TARGET_USER>` / `<TARGET_PASS>`):
+4. Authenticate 1TR Recovery (`<TARGET_USER>` and its password). Pipe the password from your password manager, or run `rig hid type --stdin` in a terminal for a hidden prompt, and use `UART` for this step: BLE is unpaired and unencrypted.
    ```bash
    # On the user picker screen (enter alone may not advance):
    rig hid click left 0.48 0.44        # 1) Click <TARGET_USER> card (verify coords via snap)
    rig snap --out /tmp/screen.jpg      # 2) Confirm <TARGET_USER> is selected
    rig hid click left 0.53 0.68        # 3) Click Next button (verify coords via snap)
    rig snap --out /tmp/screen.jpg      # 4) Confirm password prompt is visible and focused
-   rig hid type "<TARGET_PASS>"        # 5) Type password without pressing enter yet
+   <secret command> | rig hid type --stdin  # 5) Type password without pressing enter yet
    rig snap --out /tmp/screen.jpg      # 6) Confirm password characters entered
    rig hid key enter                   # 7) Submit password
    rig snap --out /tmp/screen.jpg      # 8) Verify Recovery desktop / Utilities / Terminal

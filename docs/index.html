@@ -1966,6 +1966,12 @@ rig rest</pre>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid type $'hello\n'" aria-label="Copy rig hid type command">Copy</button></td>
               </tr>
               <tr role="row">
+                <td role="cell" data-label="Command"><code>hid type --stdin</code></td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Types text from stdin or a hidden prompt and never prints it. Use it for passwords, which would otherwise show in the process list.</td>
+                <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid type --stdin" aria-label="Copy rig hid type from stdin command">Copy</button></td>
+              </tr>
+              <tr role="row">
                 <td role="cell" data-label="Command"><code>hid key</code></td>
                 <td role="cell" data-label="Flags"><code>&lt;combo...&gt;</code></td>
                 <td role="cell" data-label="What it does">Taps keys or <code>+</code>-chords (<code>enter</code>, <code>esc</code>, <code>tab</code>, <code>cmd+space</code>, <code>ctrl+alt+del</code>).</td>
@@ -2185,15 +2191,15 @@ rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-
           </div>
           <div class="wf-step">
             <div class="wf-step-title"><span>06</span> Unlock and clean up</div>
-            <p>Snap after each click before typing <code>&lt;TARGET_PASS&gt;</code> so you hit the right field.</p>
+            <p>Snap after each click before typing the password so you hit the right field.</p>
             <div class="wf-sublabel">6a. Click &lt;TARGET_USER&gt; and snap</div>
             <div class="code-box"><pre>rig hid click left 0.48 0.44 &amp;&amp;
 rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 06a click user and snap command">Copy</button></div>
             <div class="wf-sublabel">6b. Click Next and snap</div>
             <div class="code-box"><pre>rig hid click left 0.53 0.68 &amp;&amp;
 rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 06b click Next and snap command">Copy</button></div>
-            <div class="wf-sublabel">6c. Type &lt;TARGET_PASS&gt; and submit</div>
-            <div class="code-box"><pre>rig hid type "&lt;TARGET_PASS&gt;" &amp;&amp;
+            <div class="wf-sublabel">6c. Type the password at the hidden prompt and submit</div>
+            <div class="code-box"><pre>rig hid type --stdin &amp;&amp;
 rig hid key enter</pre><button type="button" class="copy-btn" aria-label="Copy step 06c type password command">Copy</button></div>
             <div class="wf-sublabel">6d. Release HID and rest servo</div>
             <div class="code-box"><pre>rig hid release &amp;&amp;

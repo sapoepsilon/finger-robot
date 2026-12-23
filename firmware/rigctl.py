@@ -16,6 +16,7 @@ Usage:
     python3 rigctl.py exposure --auto
     python3 rigctl.py hid status
     python3 rigctl.py hid type $'hello\n'
+    python3 rigctl.py hid type --stdin < secret.txt
     python3 rigctl.py hid key cmd+space
     python3 rigctl.py hid keydown shift
     python3 rigctl.py hid keyup shift
@@ -35,6 +36,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import concurrent.futures
+import getpass
 import glob
 import os
 import sys
@@ -689,13 +691,26 @@ def cmd_hid_status(link: RigLink, _args: argparse.Namespace) -> int:
     return 0 if line.startswith("OK") else 1
 
 
+def read_secret_text() -> str:
+    """Read text from stdin without echo, minus the newline most tools append."""
+    if sys.stdin.isatty():
+        return getpass.getpass("Text to type (hidden): ")
+    return sys.stdin.read().removesuffix("\n").removesuffix("\r")
+
+
 def cmd_hid_type(link: RigLink, args: argparse.Namespace) -> int:
-    text = " ".join(args.text)
+    text = args.secret if args.stdin else " ".join(args.text)
     if not text:
         raise ValueError("Text to type cannot be empty")
     escaped = escape_hid_text(text)
     deadline = max(8.0, len(escaped) * 0.05 + 5.0)
     line = send_and_expect(link, f"HT {escaped}", deadline_s=deadline)
+    if args.stdin:
+        # The board reports the length, and echoes a command it could not parse.
+        if line.startswith("OK"):
+            line = "OK type"
+        elif line.startswith("ERR unknown_cmd"):
+            line = "ERR unknown_cmd"
     print(line)
     return 0 if line.startswith("OK") else 1
 
@@ -913,7 +928,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_hs.set_defaults(func=cmd_hid_status)
 
     p_ht = hid_sub.add_parser("type", help="Type text over USB HID keyboard")
-    p_ht.add_argument("text", nargs="+", help="Text to type")
+    p_ht.add_argument("text", nargs="*", help="Text to type")
+    p_ht.add_argument(
+        "--stdin",
+        action="store_true",
+        help="Read the text from stdin (hidden prompt on a terminal) so it stays out of "
+        "the process list and output; drops one trailing newline",
+    )
     p_ht.set_defaults(func=cmd_hid_type)
 
     p_hk = hid_sub.add_parser("key", help="Tap key or +-joined combo (e.g. cmd+space)")
@@ -988,7 +1009,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
+    if args.command == "hid" and args.hid_command == "type" and bool(args.text) == args.stdin:
+        parser.error("hid type needs either text or --stdin")
     try:
+        if getattr(args, "stdin", False):
+            args.secret = read_secret_text()  # Before connecting, so a prompt holds no link
         with open_rig_link(args) as link:
             return args.func(link, args)
     except Exception as exc:
