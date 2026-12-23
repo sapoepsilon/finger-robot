@@ -2267,7 +2267,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
             <tr role="row">
               <td role="cell" data-label="Symptom"><code>rig hid status</code> shows <code>usb_ready=0</code> or <code>ERR usb_not_ready</code></td>
               <td role="cell" data-label="Cause">Mac is off, asleep with USB blocked, or pre-xHCI</td>
-              <td role="cell" data-label="Fix">Boot or wake the Mac, wait for enumeration, and check <strong><code>OTG</code></strong> (right port). If the Mac is up, run <code>rig hid reset</code>. If that answers <code>ERR usb_no_host</code>, replug <code>OTG</code> or power cycle the board.</td>
+              <td role="cell" data-label="Fix">Boot or wake the Mac, wait for enumeration, and check <strong><code>OTG</code></strong> (right port). If the Mac is up, run <code>rig hid reset</code>. If that answers <code>ERR usb_no_host</code>, replug <code>OTG</code> or power cycle the board. If the Mac still doesn't see it, 5 V from <code>UART</code> may be reaching <code>OTG</code>: unplug <code>UART</code>, let the Mac attach, then plug <code>UART</code> back in, or use a VBUS-blocking adapter on <code>OTG</code>.</td>
             </tr>
             <tr role="row">
               <td role="cell" data-label="Symptom">Board resets or serial drops on <code>rig press</code></td>
