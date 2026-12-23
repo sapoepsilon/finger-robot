@@ -1839,7 +1839,7 @@ rig rest</pre>
         <div class="sample-grid">
           <div class="sample-item">
             <div class="sample-cmd">rig status</div>
-            <div class="sample-res">OK status fw=1.0.0 cam=1 sensor=GC0308 ... usb_hid=0 usb_mounted=0 ble=1 ble_conn=0</div>
+            <div class="sample-res">OK status fw=1.1.0 cam=1 sensor=GC0308 ... usb_hid=0 usb_mounted=0 ble=1 ble_conn=0</div>
           </div>
           <div class="sample-item">
             <div class="sample-cmd">rig snap --out /tmp/screen.jpg</div>
@@ -1847,7 +1847,7 @@ rig rest</pre>
           </div>
           <div class="sample-item">
             <div class="sample-cmd">rig hid status</div>
-            <div class="sample-res">OK usb_ready=1 usb_mounted=1 hid_ready=1</div>
+            <div class="sample-res">OK usb_ready=1 usb_mounted=1 hid_ready=1 suspended=0 wake=0 busy=0</div>
             <p class="sample-note"><code>usb_ready=0</code> is normal when the Mac is off or early in boot.</p>
           </div>
         </div>
@@ -1956,7 +1956,7 @@ rig rest</pre>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid status</code></td>
                 <td role="cell" data-label="Flags"><em>none</em></td>
-                <td role="cell" data-label="What it does">Returns <code>usb_ready=0|1</code> without blocking.</td>
+                <td role="cell" data-label="What it does">Returns <code>usb_ready=0|1</code> without blocking. When it is <code>0</code>, <code>suspended</code>, <code>wake</code>, and <code>busy</code> say why.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid status" aria-label="Copy rig hid status command">Copy</button></td>
               </tr>
               <tr role="row">
@@ -1994,6 +1994,12 @@ rig rest</pre>
                 <td role="cell" data-label="Flags"><em>none</em></td>
                 <td role="cell" data-label="What it does">Releases all held keys, modifiers, and mouse buttons.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid release" aria-label="Copy rig hid release command">Copy</button></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-label="Command"><code>hid reset</code></td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Detaches and re-attaches the USB keyboard and mouse, like replugging <code>OTG</code>, and drops any stuck report.</td>
+                <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid reset" aria-label="Copy rig hid reset command">Copy</button></td>
               </tr>
             </tbody>
           </table>
@@ -2255,7 +2261,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
             <tr role="row">
               <td role="cell" data-label="Symptom"><code>rig hid status</code> shows <code>usb_ready=0</code> or <code>ERR usb_not_ready</code></td>
               <td role="cell" data-label="Cause">Mac is off, asleep with USB blocked, or pre-xHCI</td>
-              <td role="cell" data-label="Fix">Boot or wake the Mac, wait for enumeration, and check <strong><code>OTG</code></strong> (right port).</td>
+              <td role="cell" data-label="Fix">Boot or wake the Mac, wait for enumeration, and check <strong><code>OTG</code></strong> (right port). If the Mac is up, run <code>rig hid reset</code>. If that answers <code>ERR usb_no_host</code>, replug <code>OTG</code> or power cycle the board.</td>
             </tr>
             <tr role="row">
               <td role="cell" data-label="Symptom">Board resets or serial drops on <code>rig press</code></td>

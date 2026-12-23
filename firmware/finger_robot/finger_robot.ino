@@ -9,6 +9,7 @@
 #include "USBHIDMouse.h"
 #include "USBHIDConsumerControl.h"
 #include "tusb.h"
+#include "device/dcd.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -48,7 +49,7 @@
 #include <BLE.h>
 #endif
 
-#define FW_VERSION "1.0.0"
+#define FW_VERSION "1.1.0"
 
 // ----------------------------------------------------------------------------
 // Freenove ESP32-S3-WROOM CAM (FNK0085) Camera Pinout (LEDC_TIMER_0 / CH0)
@@ -98,6 +99,8 @@
 #define HID_ABS_MAX         32767
 #define LINE_BUF_SIZE       1024
 #define USB_WAKE_WAIT_MS    1000
+#define USB_DETACH_MS       500
+#define USB_ENUM_WAIT_MS    3000
 
 // ----------------------------------------------------------------------------
 // Native USB-OTG HID Objects (Keyboard first to advertise Boot Keyboard)
@@ -1350,6 +1353,29 @@ static void handle_hid_media(const char *args, Transport tx) {
   tx_printf(tx, "OK media %s\n", name);
 }
 
+// Detach from the USB bus and attach again, like replugging the data lines.
+static void handle_hid_reset(Transport tx) {
+  tud_disconnect();
+  delay(50);
+  // Without VBUS sensing TinyUSB cannot see the detach. Tell it, so it drops any
+  // stuck report and usb_mounted stays 0 until a host enumerates us again.
+  dcd_event_bus_signal(0, DCD_EVENT_UNPLUGGED, false);
+  delay(USB_DETACH_MS);
+  usb_disconnect_pending = false;
+  hid_release_all();  // Sends nothing while detached; clears our held-key state
+  tud_connect();
+
+  uint32_t start = millis();
+  while (!tud_mounted() && (millis() - start) < USB_ENUM_WAIT_MS) {
+    delay(10);
+  }
+  if (!tud_mounted()) {
+    tx_println(tx, "ERR usb_no_host");
+    return;
+  }
+  tx_printf(tx, "OK reset usb_ready=%d\n", hid_is_ready() ? 1 : 0);
+}
+
 // ----------------------------------------------------------------------------
 // Status & Command Dispatcher
 // ----------------------------------------------------------------------------
@@ -1491,6 +1517,8 @@ static void handle_line(char *line, Transport tx) {
   } else if (tok_eq(cmd, cmd_len, "HR")) {
     hid_release_all();
     tx_printf(tx, "OK release usb_ready=%d\n", hid_is_ready() ? 1 : 0);
+  } else if (tok_eq(cmd, cmd_len, "HX")) {
+    handle_hid_reset(tx);
   } else {
     tx_printf(tx, "ERR unknown_cmd=%.*s\n", (int)cmd_len, cmd);
   }

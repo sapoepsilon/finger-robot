@@ -27,6 +27,7 @@ Usage:
     python3 rigctl.py hid scroll -5
     python3 rigctl.py hid media volup
     python3 rigctl.py hid release
+    python3 rigctl.py hid reset
 """
 
 from __future__ import annotations
@@ -759,6 +760,12 @@ def cmd_hid_release(link: RigLink, _args: argparse.Namespace) -> int:
     return 0 if line.startswith("OK") else 1
 
 
+def cmd_hid_reset(link: RigLink, _args: argparse.Namespace) -> int:
+    line = send_and_expect(link, "HX", deadline_s=8.0)
+    print(line)
+    return 0 if line.startswith("OK") else 1
+
+
 # ----------------------------------------------------------------------------
 # Argument Parser
 # ----------------------------------------------------------------------------
@@ -921,6 +928,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_hr = hid_sub.add_parser("release", help="Release all held keyboard keys and mouse buttons")
     p_hr.set_defaults(func=cmd_hid_release)
+
+    p_hx = hid_sub.add_parser("reset", help="Detach and re-attach the USB keyboard/mouse so the target enumerates it again")
+    p_hx.set_defaults(func=cmd_hid_reset)
 
     return parser
 

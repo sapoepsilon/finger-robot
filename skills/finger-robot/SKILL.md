@@ -105,7 +105,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 
 | Command | Action |
 |---|---|
-| `hid status` | Check `usb_ready=0\|1` without blocking |
+| `hid status` | Check `usb_ready=0\|1` without blocking; when it is `0`, `suspended`, `wake` (host allows remote wakeup), and `busy` (host has not collected the last report) say why |
 | `hid type <text...>` | Type literal text (joins args with spaces; supports `\n`, `\t`, `\\`) |
 | `hid key <combos...>` | Tap keys or chords (`enter`, `tab`, `esc`, `left`, `right`, `up`, `down`, `backspace`, `delete`, `f1`..`f12`, `cmd+space`, `ctrl+alt+del`, `shift+tab`) |
 | `hid keydown <combo>` / `hid keyup <combo>` | Press or release a key or chord |
@@ -119,6 +119,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 | `hid scroll <delta>` | Scroll relative delta (`+` up, `-` down) |
 | `hid media <name>` | Send media event (`volup\|voldown\|mute\|play\|next\|prev\|brightup\|brightdown`) |
 | `hid release` | Release all held keyboard keys and mouse buttons |
+| `hid reset` | Detach and re-attach the USB keyboard and mouse, dropping any stuck report (`ERR usb_no_host` if no host answers within `3 s`) |
 
 ## Mandatory safety gates
 
@@ -126,7 +127,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 2. Calibrate servo endpoints up from `550 µs` (`550–2450 µs`) instead of assuming `2100 µs`: start at `rest`, step with `move <us>` off-laptop, confirm Touch ID actuation and rest clearance, and use PETG `leaf_shoe` for powered presses (PLA is for unpowered fit checks only).
 3. Respect the `15 s` watchdog and `--yes` gate: holds `> 2000 ms` require `--yes`, and firmware caps holds at `15000 ms` before returning to `550 µs`. Keep `rest` ready during long holds, or lift the rig or unplug `UART` if it binds.
 4. Never stream video while moving the servo; take `snap` frames before and after `press` or `move` so camera traffic and SG90 inrush never overlap.
-5. Run `hid release` after errors or aborts to clear held modifiers (`cmd`, `shift`, `ctrl`, `opt`) or mouse buttons.
+5. Sending any key, click, or move wakes a suspended target if it allows remote wakeup, so do not use HID input to test whether a Mac is off. Run `hid release` after errors or aborts to clear held modifiers (`cmd`, `shift`, `ctrl`, `opt`) or mouse buttons.
 6. Flash `./firmware/flash.sh --no-ble` (`ENABLE_BLE=0`) in shared spaces because default BLE (`"finger-robot"`) accepts unpaired connections.
 7. Remove the rig before closing the laptop lid so you do not damage the display.
 
@@ -181,7 +182,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | No serial port detected (`cu.usbmodem*`, `cu.wchusbserial*`, `ttyACM*`, `ttyUSB*`) | Charge-only cable, plugged into `OTG` instead of `UART`, or `5V`/`GND` servo short | Plug a data USB-C cable into `UART` (Left port), check board power LED, unplug servo and inspect `5V`/`GND` |
-| `hid status` shows `usb_ready=0` or `ERR usb_not_ready` | Target is off, asleep with USB blocked, or in pre-xHCI early boot | Power/wake target, wait for USB enumeration, check `OTG` cable seating |
+| `hid status` shows `usb_ready=0` or `ERR usb_not_ready` | `usb_mounted=0`: no host has enumerated the board (off, pre-xHCI boot, bad cable). `suspended=1`: target asleep, off, or unplugged (the board has no VBUS sensing, so it cannot tell). `busy=1`: target stopped reading reports | Power/wake target and check `OTG` cable seating. If the target is up, run `hid reset`, then `hid status`. On `ERR usb_no_host`, replug `OTG`, or power cycle the board (both cables) |
 | macOS shows Keyboard Setup Assistant | First HID attach for this VID/PID | Check `snap`, close with `hid key esc` or click its close button |
 | `snap` image is dark, blown out, or upside down | Auto-exposure fighting dark 1TR screen, or inverted mount | Run `exposure --aec 600 --gain 4` (or `exposure --auto` in bright rooms) and `flip` |
 | Servo buzzes, stalls, or misses Touch ID click | Wrong `--us`, misaligned X/Y ticks, or soft PLA spring | Set mechanical baseline (`X 0` / `Y +3`), use PETG `leaf_shoe`, calibrate up from `550` with `move <us>` |
