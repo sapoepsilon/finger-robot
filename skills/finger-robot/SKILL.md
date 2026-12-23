@@ -80,7 +80,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 | `--port <dev>` / `FINGER_ROBOT_PORT` | Auto-detect (`cu.usbmodem*`, `cu.wchusbserial*`, `cu.usbserial*`, `ttyACM*`, `ttyUSB*`) | Override auto-detected USB-UART device |
 | `--ble` | Auto-fallback if no serial port responds | Force BLE Nordic UART transport |
 | `--ble-name <name>` / `FINGER_ROBOT_BLE_NAME` | `finger-robot` | BLE device name |
-| `--ble-timeout <sec>` | `12.0` | BLE scan/connect timeout (s) |
+| `--ble-timeout <sec>` | `12.0` | BLE scan and connect timeout (s), each; a failed connection is retried once |
 | `--screen <WxH>` / `FINGER_ROBOT_SCREEN` | Unset (`0.0..1.0` only) | Screen `WxH` for pixel coords `> 1` (also per `hid` pointer command) |
 
 ### Camera & status
@@ -183,6 +183,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 |---|---|---|
 | No serial port detected (`cu.usbmodem*`, `cu.wchusbserial*`, `ttyACM*`, `ttyUSB*`) | Charge-only cable, plugged into `OTG` instead of `UART`, or `5V`/`GND` servo short | Plug a data USB-C cable into `UART` (Left port), check board power LED, unplug servo and inspect `5V`/`GND` |
 | `hid status` shows `usb_ready=0` or `ERR usb_not_ready` | `usb_mounted=0`: no host has enumerated the board (off, pre-xHCI boot, bad cable). `suspended=1`: target asleep, off, or unplugged (the board has no VBUS sensing, so it cannot tell). `busy=1`: target stopped reading reports | Power/wake target and check `OTG` cable seating. If the target is up, run `hid reset`, then `hid status`. On `ERR usb_no_host`, replug `OTG`, or power cycle the board (both cables) |
+| `BLE connection ... failed twice` although the device was found | Bluetooth adapter or stack on the controlling computer (seen on one Linux laptop at `-50 dBm`, while another connected) | Raise `--ble-timeout`, use another computer, or control over `UART` |
 | macOS shows Keyboard Setup Assistant | First HID attach for this VID/PID | Check `snap`, close with `hid key esc` or click its close button |
 | `snap` image is dark, blown out, or upside down | Auto-exposure fighting dark 1TR screen, or inverted mount | Run `exposure --aec 600 --gain 4` (or `exposure --auto` in bright rooms) and `flip` |
 | Servo buzzes, stalls, or misses Touch ID click | Wrong `--us`, misaligned X/Y ticks, or soft PLA spring | Set mechanical baseline (`X 0` / `Y +3`), use PETG `leaf_shoe`, calibrate up from `550` with `move <us>` |

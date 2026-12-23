@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import concurrent.futures
 import glob
 import os
 import sys
@@ -77,6 +78,11 @@ MEDIA_KEYS = (
     "brightup",
     "brightdown",
 )
+
+
+def describe_error(exc: BaseException) -> str:
+    """Return the message, or the type name for exceptions without one (e.g. TimeoutError)."""
+    return str(exc) or type(exc).__name__
 
 
 class RigLink(Protocol):
@@ -179,8 +185,14 @@ class BleRigLink:
         self._thread.start()
 
         try:
+            # Up to two attempts, each with a scan, a connect, and a subscribe step.
             fut = asyncio.run_coroutine_threadsafe(self._connect(), self._loop)
-            fut.result(timeout=timeout + 10.0)
+            fut.result(timeout=6 * timeout + 20.0)
+        except concurrent.futures.TimeoutError as exc:
+            self.close()
+            raise RuntimeError(
+                f"BLE connection to '{device_name}' did not finish (Bluetooth stack stuck?)"
+            ) from exc
         except Exception:
             self.close()
             raise
@@ -200,12 +212,34 @@ class BleRigLink:
             self._cond.notify_all()
 
     async def _connect(self) -> None:
+        from bleak.exc import BleakError
+
+        for attempt in range(2):
+            try:
+                await self._connect_once()
+                return
+            except (asyncio.TimeoutError, BleakError, OSError) as exc:
+                reason = describe_error(exc)
+            if attempt == 0:
+                print(f"[rig] BLE connect retry (2/2): {reason}", file=sys.stderr)
+                await asyncio.sleep(1.0)
+        raise RuntimeError(
+            f"BLE connection to '{self._device_name}' failed twice: {reason}. "
+            "Try a longer --ble-timeout, another computer, or the UART cable"
+        )
+
+    async def _connect_once(self) -> None:
         from bleak import BleakClient, BleakScanner
 
         target = self._device_name
+        rssi: int | None = None
 
         def _match(dev, adv) -> bool:
-            return dev.name == target or adv.local_name == target
+            nonlocal rssi
+            if dev.name == target or adv.local_name == target:
+                rssi = adv.rssi
+                return True
+            return False
 
         dev = await BleakScanner.find_device_by_filter(_match, timeout=self._timeout)
         if dev is None:
@@ -215,9 +249,22 @@ class BleRigLink:
             )
 
         client = BleakClient(dev, disconnected_callback=self._on_disconnect)
-        await client.connect(timeout=self._timeout)
-        await client.start_notify(NUS_TX_UUID, self._on_notify)
-        self._client = client
+        self._client = client  # So close() disconnects a half-open link
+        try:
+            await client.connect(timeout=self._timeout)
+            await asyncio.wait_for(
+                client.start_notify(NUS_TX_UUID, self._on_notify), self._timeout
+            )
+        except asyncio.TimeoutError as exc:
+            await self._disconnect_async()
+            raise asyncio.TimeoutError(
+                f"device found ({rssi} dBm) but connecting timed out "
+                f"after {self._timeout:.0f}s"
+            ) from exc
+        except Exception:
+            await self._disconnect_async()
+            raise
+        self._disconnected = False
 
     async def _write_async(self, data: bytes) -> None:
         if self._client is None or not self._client.is_connected:
@@ -234,7 +281,10 @@ class BleRigLink:
 
     def write(self, data: bytes) -> None:
         fut = asyncio.run_coroutine_threadsafe(self._write_async(data), self._loop)
-        fut.result(timeout=10.0)
+        try:
+            fut.result(timeout=10.0)
+        except concurrent.futures.TimeoutError as exc:
+            raise RuntimeError("BLE write timed out after 10s") from exc
 
     def readline(self, timeout: float) -> bytes:
         end_time = time.monotonic() + max(0.05, timeout)
@@ -942,7 +992,7 @@ def main() -> int:
         with open_rig_link(args) as link:
             return args.func(link, args)
     except Exception as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
+        print(f"ERROR: {describe_error(exc)}", file=sys.stderr)
         return 1
 
 
