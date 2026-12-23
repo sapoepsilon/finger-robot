@@ -8,6 +8,7 @@
 #include "USBHIDKeyboard.h"
 #include "USBHIDMouse.h"
 #include "USBHIDConsumerControl.h"
+#include "tusb.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -108,6 +109,7 @@ static USBHID HID;
 static volatile bool usb_mounted_event = false;
 static volatile bool usb_suspended_event = false;
 static volatile bool usb_disconnect_pending = false;
+static volatile bool usb_wake_allowed = false;
 
 static int16_t mouse_x = 0;
 static int16_t mouse_y = 0;
@@ -276,23 +278,26 @@ static void tx_printf(Transport tx, const char *fmt, ...) {
 // ----------------------------------------------------------------------------
 static void usb_event_cb(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data) {
   (void)arg;
-  (void)event_data;
   if (event_base == ARDUINO_USB_EVENTS) {
     switch (event_id) {
       case ARDUINO_USB_STARTED_EVENT:
         usb_mounted_event = true;
         usb_suspended_event = false;
+        usb_wake_allowed = false;
         break;
       case ARDUINO_USB_STOPPED_EVENT:
         usb_mounted_event = false;
         usb_suspended_event = false;
+        usb_wake_allowed = false;
         usb_disconnect_pending = true;
         break;
       case ARDUINO_USB_SUSPEND_EVENT:
         usb_suspended_event = true;
+        usb_wake_allowed = ((arduino_usb_event_data_t *)event_data)->suspend.remote_wakeup_en;
         break;
       case ARDUINO_USB_RESUME_EVENT:
         usb_suspended_event = false;
+        usb_wake_allowed = false;
         break;
       default:
         break;
@@ -300,23 +305,39 @@ static void usb_event_cb(void *arg, esp_event_base_t event_base, int32_t event_i
   }
 }
 
+// Use TinyUSB's own state, not (bool)USB: the Arduino flag stays true after a bus
+// reset. The board has no VBUS sensing, so an unplugged or powered-off target
+// still reads as mounted, but suspended.
 static bool hid_is_ready() {
-  return (bool)USB && HID.ready();
+  return tud_mounted() && HID.ready();
+}
+
+// Mounted and awake, but the host has not collected the last report yet.
+static bool hid_is_busy() {
+  return tud_ready() && !HID.ready();
 }
 
 static bool hid_wait_ready(uint32_t max_wait_ms = 20) {
   // Never block when the host is powered off, disconnected, or pre-xHCI.
-  if (!(bool)USB) {
+  if (!tud_mounted()) {
     return false;
   }
   uint32_t start = millis();
   while (!HID.ready()) {
-    if (!(bool)USB || (millis() - start) >= max_wait_ms) {
+    if (!tud_mounted() || (millis() - start) >= max_wait_ms) {
       return false;
     }
     delay(1);
   }
   return true;
+}
+
+static void tx_usb_not_ready(Transport tx) {
+  tx_printf(tx, "ERR usb_not_ready usb_mounted=%d suspended=%d wake=%d busy=%d\n",
+            tud_mounted() ? 1 : 0,
+            tud_suspended() ? 1 : 0,
+            usb_wake_allowed ? 1 : 0,
+            hid_is_busy() ? 1 : 0);
 }
 
 static bool hid_in_boot_protocol() {
@@ -976,7 +997,7 @@ static void handle_hid_type(const char *escaped, Transport tx) {
     return;
   }
   if (!hid_wait_ready()) {
-    tx_println(tx, "ERR usb_not_ready");
+    tx_usb_not_ready(tx);
     return;
   }
 
@@ -1007,7 +1028,7 @@ static void handle_hid_type(const char *escaped, Transport tx) {
   for (size_t i = 0; i < out_len; i++) {
     if (!hid_wait_ready()) {
       Keyboard.releaseAll();
-      tx_println(tx, "ERR usb_not_ready");
+      tx_usb_not_ready(tx);
       return;
     }
     Keyboard.write((uint8_t)decoded[i]);
@@ -1042,7 +1063,7 @@ static void handle_hid_key(const char *args, int mode, Transport tx) {
     return;
   }
   if (!hid_wait_ready()) {
-    tx_println(tx, "ERR usb_not_ready");
+    tx_usb_not_ready(tx);
     return;
   }
 
@@ -1071,7 +1092,7 @@ static void handle_hid_key(const char *args, int mode, Transport tx) {
         held_ms = elapsed;
         break;
       }
-      if (!(bool)USB || check_abort_any()
+      if (!tud_mounted() || check_abort_any()
 #if ENABLE_BLE
           || ble_disconnect_pending
 #endif
@@ -1115,7 +1136,7 @@ static int16_t clamp_abs_coord(long v) {
 
 static bool check_mouse_ready(Transport tx) {
   if (!hid_wait_ready()) {
-    tx_println(tx, "ERR usb_not_ready");
+    tx_usb_not_ready(tx);
     return false;
   }
   if (hid_in_boot_protocol()) {
@@ -1177,7 +1198,7 @@ static void handle_hid_click(const char *args, Transport tx) {
   for (int i = 0; i < count; i++) {
     if (!hid_wait_ready()) {
       mouse_set_button(btn, false);
-      tx_println(tx, "ERR usb_not_ready");
+      tx_usb_not_ready(tx);
       return;
     }
     mouse_set_button(btn, true);
@@ -1185,7 +1206,7 @@ static void handle_hid_click(const char *args, Transport tx) {
     if (!hid_wait_ready()) {
       mouse_buttons &= (uint8_t)~btn;
       Mouse.release(btn);
-      tx_println(tx, "ERR usb_not_ready");
+      tx_usb_not_ready(tx);
       return;
     }
     mouse_set_button(btn, false);
@@ -1245,7 +1266,7 @@ static void handle_hid_drag(const char *args, Transport tx) {
 #endif
     ) {
       mouse_set_button(MOUSE_LEFT, false);
-      tx_println(tx, "ERR usb_not_ready");
+      tx_usb_not_ready(tx);
       return;
     }
     int16_t cx = (int16_t)(sx + ((int32_t)(ex - sx) * i) / steps);
@@ -1269,7 +1290,7 @@ static void handle_hid_scroll(const char *args, Transport tx) {
   long rem = delta;
   while (rem != 0) {
     if (!hid_wait_ready()) {
-      tx_println(tx, "ERR usb_not_ready");
+      tx_usb_not_ready(tx);
       return;
     }
     int8_t step = (rem > 127) ? 127 : ((rem < -127) ? -127 : (int8_t)rem);
@@ -1317,7 +1338,7 @@ static void handle_hid_media(const char *args, Transport tx) {
 // ----------------------------------------------------------------------------
 static void print_status(Transport tx) {
   bool ready = hid_is_ready();
-  bool mounted = (bool)USB;
+  bool mounted = tud_mounted();
   bool ble_conn = false;
 #if ENABLE_BLE
   ble_conn = ble_ok && bleSerial.isConnected();
@@ -1421,10 +1442,13 @@ static void handle_line(char *line, Transport tx) {
   } else if (tok_eq(cmd, cmd_len, "R") || tok_eq(cmd, cmd_len, "REST")) {
     servo_rest(tx);
   } else if (tok_eq(cmd, cmd_len, "HS")) {
-    tx_printf(tx, "OK usb_ready=%d usb_mounted=%d hid_ready=%d\n",
+    tx_printf(tx, "OK usb_ready=%d usb_mounted=%d hid_ready=%d suspended=%d wake=%d busy=%d\n",
               hid_is_ready() ? 1 : 0,
-              (bool)USB ? 1 : 0,
-              HID.ready() ? 1 : 0);
+              tud_mounted() ? 1 : 0,
+              HID.ready() ? 1 : 0,
+              tud_suspended() ? 1 : 0,
+              usb_wake_allowed ? 1 : 0,
+              hid_is_busy() ? 1 : 0);
   } else if (tok_eq(cmd, cmd_len, "HK")) {
     handle_hid_key(rest, 0, tx);
   } else if (tok_eq(cmd, cmd_len, "HD")) {
