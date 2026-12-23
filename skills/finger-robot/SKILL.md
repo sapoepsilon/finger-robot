@@ -97,7 +97,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 | Command | Action |
 |---|---|
 | `press --ms <100..15000> [--us 2100] [--rest-us 550] [--yes]` | Ramp rest to press, hold `ms`, return to rest, detach (`--us`/`--rest-us` `550..2450`) |
-| `press --ms 10500 --yes` | Long hold for Startup Options / 1TR (`--yes` required `> 2000 ms`; `15000 ms` max) |
+| `press --ms 10500 --yes` | Long hold for Startup Options / 1TR; reached it with `10500` on an M3 MacBook Air and `11000` (at `--us 2100`) on a 14-inch M1 Max (`--yes` required `> 2000 ms`; `15000 ms` max) |
 | `move <us>` | Move to pulse width (`550..2450`), settle, and detach |
 | `rest` | Abort stroke (`R`), return to `550 µs`, and detach |
 
@@ -143,7 +143,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 1. Pass Safety Gate 1 and hold Touch ID for Startup Options:
    ```bash
    rig snap --out /tmp/screen.jpg      # Confirm dark screen; also confirm SSH/ping fails
-   rig press --ms 10500 --yes          # Cold hold (~10.5 s), then ramps back to 550 us
+   rig press --ms 10500 --yes          # Cold hold (~10.5 s; use 11000 on a 14-inch M1 Max), then ramps back to 550 us
    sleep 5                             # Wait for Startup Options to render
    ```
 2. Inspect Startup Options and wait for USB HID:
