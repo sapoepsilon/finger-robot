@@ -1054,6 +1054,10 @@ static void handle_hid_type(const char *escaped, Transport tx) {
     Keyboard.write((uint8_t)decoded[i]);
     delay(1);
   }
+  if (!hid_wait_ready()) {
+    tx_usb_not_ready(tx);
+    return;
+  }
   tx_printf(tx, "OK type len=%u\n", (unsigned)out_len);
 }
 
@@ -1089,11 +1093,19 @@ static void handle_hid_key(const char *args, int mode, Transport tx) {
 
   if (mode == 1) {
     for (size_t i = 0; i < count; i++) Keyboard.pressRaw(codes[i]);
+    if (!hid_wait_ready()) {
+      tx_usb_not_ready(tx);
+      return;
+    }
     tx_printf(tx, "OK keydown %s\n", combo_tok);
     return;
   }
   if (mode == 2) {
     for (size_t i = count; i > 0; i--) Keyboard.releaseRaw(codes[i - 1]);
+    if (!hid_wait_ready()) {
+      tx_usb_not_ready(tx);
+      return;
+    }
     tx_printf(tx, "OK keyup %s\n", combo_tok);
     return;
   }
@@ -1125,10 +1137,17 @@ static void handle_hid_key(const char *args, int mode, Transport tx) {
     }
   }
 
-  if (hid_wait_ready()) {
+  bool delivered = hid_wait_ready();
+  if (delivered) {
     for (size_t i = count; i > 0; i--) Keyboard.releaseRaw(codes[i - 1]);
   } else {
     Keyboard.releaseAll();
+  }
+
+  // Busy or gone: the target did not collect every report. Run HR to clear it.
+  if (!aborted && (!hid_wait_ready() || !delivered)) {
+    tx_usb_not_ready(tx);
+    return;
   }
 
   if (mode == 0) {
