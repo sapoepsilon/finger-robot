@@ -2297,6 +2297,17 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
               <td role="cell" data-label="Fix">Run <code class="code-wrap">rig exposure --aec 600 --gain 4</code> for dark screens, or <code class="code-wrap">rig exposure --auto</code> in lit rooms.</td>
             </tr>
             <tr role="row">
+              <td role="cell" data-label="Symptom">Camera sees the keyboard and only the bottom of the screen</td>
+              <td role="cell" data-label="Cause">Camera module leaning, holder not seated, or too little tilt (<code>cam_base</code> is fixed at 5°)</td>
+              <td role="cell" data-label="Fix">
+                <ol class="fix-list">
+                  <li>Set the camera module flat against the board and push the holder down to the socket floors.</li>
+                  <li>Move the base away from the laptop.</li>
+                  <li>Shim the laptop-side edge of <code>cam_base</code>: each 10 mm adds about 4.6° of upward tilt. Check with <code>rig snap</code>.</li>
+                </ol>
+              </td>
+            </tr>
+            <tr role="row">
               <td role="cell" data-label="Symptom">Camera image is upside down</td>
               <td role="cell" data-label="Cause">Sensor mounted inverted</td>
               <td role="cell" data-label="Fix">Run <code>rig flip</code> to toggle <code>vflip</code> and <code>hmirror</code>.</td>
