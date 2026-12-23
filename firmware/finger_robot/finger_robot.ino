@@ -97,6 +97,7 @@
 
 #define HID_ABS_MAX         32767
 #define LINE_BUF_SIZE       1024
+#define USB_WAKE_WAIT_MS    1000
 
 // ----------------------------------------------------------------------------
 // Native USB-OTG HID Objects (Keyboard first to advertise Boot Keyboard)
@@ -317,9 +318,25 @@ static bool hid_is_busy() {
   return tud_ready() && !HID.ready();
 }
 
+// Ask a suspended host to resume, as a key press on any keyboard does.
+static bool hid_wake_host() {
+  uint32_t start = millis();
+  while (tud_mounted() && tud_suspended()) {
+    // tud_remote_wakeup() refuses unless the host allowed it before suspending.
+    if ((!tud_remote_wakeup() && tud_suspended()) || (millis() - start) >= USB_WAKE_WAIT_MS) {
+      return false;
+    }
+    // The host drives resume for 20 ms or more; signal again if it did not notice.
+    for (int i = 0; i < 100 && tud_suspended(); i++) {
+      delay(1);
+    }
+  }
+  return tud_mounted();
+}
+
 static bool hid_wait_ready(uint32_t max_wait_ms = 20) {
   // Never block when the host is powered off, disconnected, or pre-xHCI.
-  if (!tud_mounted()) {
+  if (!tud_mounted() || !hid_wake_host()) {
     return false;
   }
   uint32_t start = millis();
@@ -1515,6 +1532,8 @@ void setup() {
   // Native USB-OTG HID ONLY (no CDC/MSC/DFU interfaces on GPIO 19/20)
   USB.productName("finger-robot");
   USB.manufacturerName("finger-robot");
+  // Advertise remote wakeup, so the host lets this keyboard wake a suspended bus.
+  USB.usbAttributes(TUSB_DESC_CONFIG_ATT_SELF_POWERED | TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP);
   USB.onEvent(usb_event_cb);
   Keyboard.begin();
   Mouse.begin();
