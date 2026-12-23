@@ -16,6 +16,7 @@ Usage:
     python3 rigctl.py exposure --auto
     python3 rigctl.py hid status
     python3 rigctl.py hid type $'hello\n'
+    python3 rigctl.py hid type --stdin < secret.txt
     python3 rigctl.py hid key cmd+space
     python3 rigctl.py hid keydown shift
     python3 rigctl.py hid keyup shift
@@ -27,12 +28,15 @@ Usage:
     python3 rigctl.py hid scroll -5
     python3 rigctl.py hid media volup
     python3 rigctl.py hid release
+    python3 rigctl.py hid reset
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import concurrent.futures
+import getpass
 import glob
 import os
 import sys
@@ -76,6 +80,11 @@ MEDIA_KEYS = (
     "brightup",
     "brightdown",
 )
+
+
+def describe_error(exc: BaseException) -> str:
+    """Return the message, or the type name for exceptions without one (e.g. TimeoutError)."""
+    return str(exc) or type(exc).__name__
 
 
 class RigLink(Protocol):
@@ -178,8 +187,14 @@ class BleRigLink:
         self._thread.start()
 
         try:
+            # Up to two attempts, each with a scan, a connect, and a subscribe step.
             fut = asyncio.run_coroutine_threadsafe(self._connect(), self._loop)
-            fut.result(timeout=timeout + 10.0)
+            fut.result(timeout=6 * timeout + 20.0)
+        except concurrent.futures.TimeoutError as exc:
+            self.close()
+            raise RuntimeError(
+                f"BLE connection to '{device_name}' did not finish (Bluetooth stack stuck?)"
+            ) from exc
         except Exception:
             self.close()
             raise
@@ -199,12 +214,34 @@ class BleRigLink:
             self._cond.notify_all()
 
     async def _connect(self) -> None:
+        from bleak.exc import BleakError
+
+        for attempt in range(2):
+            try:
+                await self._connect_once()
+                return
+            except (asyncio.TimeoutError, BleakError, OSError) as exc:
+                reason = describe_error(exc)
+            if attempt == 0:
+                print(f"[rig] BLE connect retry (2/2): {reason}", file=sys.stderr)
+                await asyncio.sleep(1.0)
+        raise RuntimeError(
+            f"BLE connection to '{self._device_name}' failed twice: {reason}. "
+            "Try a longer --ble-timeout, another computer, or the UART cable"
+        )
+
+    async def _connect_once(self) -> None:
         from bleak import BleakClient, BleakScanner
 
         target = self._device_name
+        rssi: int | None = None
 
         def _match(dev, adv) -> bool:
-            return dev.name == target or adv.local_name == target
+            nonlocal rssi
+            if dev.name == target or adv.local_name == target:
+                rssi = adv.rssi
+                return True
+            return False
 
         dev = await BleakScanner.find_device_by_filter(_match, timeout=self._timeout)
         if dev is None:
@@ -214,9 +251,22 @@ class BleRigLink:
             )
 
         client = BleakClient(dev, disconnected_callback=self._on_disconnect)
-        await client.connect(timeout=self._timeout)
-        await client.start_notify(NUS_TX_UUID, self._on_notify)
-        self._client = client
+        self._client = client  # So close() disconnects a half-open link
+        try:
+            await client.connect(timeout=self._timeout)
+            await asyncio.wait_for(
+                client.start_notify(NUS_TX_UUID, self._on_notify), self._timeout
+            )
+        except asyncio.TimeoutError as exc:
+            await self._disconnect_async()
+            raise asyncio.TimeoutError(
+                f"device found ({rssi} dBm) but connecting timed out "
+                f"after {self._timeout:.0f}s"
+            ) from exc
+        except Exception:
+            await self._disconnect_async()
+            raise
+        self._disconnected = False
 
     async def _write_async(self, data: bytes) -> None:
         if self._client is None or not self._client.is_connected:
@@ -233,7 +283,10 @@ class BleRigLink:
 
     def write(self, data: bytes) -> None:
         fut = asyncio.run_coroutine_threadsafe(self._write_async(data), self._loop)
-        fut.result(timeout=10.0)
+        try:
+            fut.result(timeout=10.0)
+        except concurrent.futures.TimeoutError as exc:
+            raise RuntimeError("BLE write timed out after 10s") from exc
 
     def readline(self, timeout: float) -> bytes:
         end_time = time.monotonic() + max(0.05, timeout)
@@ -638,13 +691,26 @@ def cmd_hid_status(link: RigLink, _args: argparse.Namespace) -> int:
     return 0 if line.startswith("OK") else 1
 
 
+def read_secret_text() -> str:
+    """Read text from stdin without echo, minus the newline most tools append."""
+    if sys.stdin.isatty():
+        return getpass.getpass("Text to type (hidden): ")
+    return sys.stdin.read().removesuffix("\n").removesuffix("\r")
+
+
 def cmd_hid_type(link: RigLink, args: argparse.Namespace) -> int:
-    text = " ".join(args.text)
+    text = args.secret if args.stdin else " ".join(args.text)
     if not text:
         raise ValueError("Text to type cannot be empty")
     escaped = escape_hid_text(text)
     deadline = max(8.0, len(escaped) * 0.05 + 5.0)
     line = send_and_expect(link, f"HT {escaped}", deadline_s=deadline)
+    if args.stdin:
+        # The board reports the length, and echoes a command it could not parse.
+        if line.startswith("OK"):
+            line = "OK type"
+        elif line.startswith("ERR unknown_cmd"):
+            line = "ERR unknown_cmd"
     print(line)
     return 0 if line.startswith("OK") else 1
 
@@ -759,6 +825,12 @@ def cmd_hid_release(link: RigLink, _args: argparse.Namespace) -> int:
     return 0 if line.startswith("OK") else 1
 
 
+def cmd_hid_reset(link: RigLink, _args: argparse.Namespace) -> int:
+    line = send_and_expect(link, "HX", deadline_s=8.0)
+    print(line)
+    return 0 if line.startswith("OK") else 1
+
+
 # ----------------------------------------------------------------------------
 # Argument Parser
 # ----------------------------------------------------------------------------
@@ -856,7 +928,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_hs.set_defaults(func=cmd_hid_status)
 
     p_ht = hid_sub.add_parser("type", help="Type text over USB HID keyboard")
-    p_ht.add_argument("text", nargs="+", help="Text to type")
+    p_ht.add_argument("text", nargs="*", help="Text to type")
+    p_ht.add_argument(
+        "--stdin",
+        action="store_true",
+        help="Read the text from stdin (hidden prompt on a terminal) so it stays out of "
+        "the process list and output; drops one trailing newline",
+    )
     p_ht.set_defaults(func=cmd_hid_type)
 
     p_hk = hid_sub.add_parser("key", help="Tap key or +-joined combo (e.g. cmd+space)")
@@ -922,17 +1000,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_hr = hid_sub.add_parser("release", help="Release all held keyboard keys and mouse buttons")
     p_hr.set_defaults(func=cmd_hid_release)
 
+    p_hx = hid_sub.add_parser("reset", help="Detach and re-attach the USB keyboard/mouse so the target enumerates it again")
+    p_hx.set_defaults(func=cmd_hid_reset)
+
     return parser
 
 
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
+    if args.command == "hid" and args.hid_command == "type" and bool(args.text) == args.stdin:
+        parser.error("hid type needs either text or --stdin")
     try:
+        if getattr(args, "stdin", False):
+            args.secret = read_secret_text()  # Before connecting, so a prompt holds no link
         with open_rig_link(args) as link:
             return args.func(link, args)
     except Exception as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
+        print(f"ERROR: {describe_error(exc)}", file=sys.stderr)
         return 1
 
 

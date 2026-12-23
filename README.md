@@ -109,7 +109,7 @@ cp -R "$(pwd)/skills/finger-robot" /path/to/your-project/.claude/skills/finger-r
 |---|---|
 | [`firmware/finger_robot/finger_robot.ino`](firmware/finger_robot/finger_robot.ino) | ESP32-S3 firmware (`esp_camera`, `GPIO 14` MCPWM servo, TinyUSB OTG HID, UART/BLE protocol) |
 | [`firmware/flash.sh`](firmware/flash.sh) | `arduino-cli` compile and flash helper (`--compile-only`, `--port`, `--no-ble`, `-h`/`--help`) |
-| [`firmware/rigctl.py`](firmware/rigctl.py) | Python host CLI (`status`, `snap`, `flip`, `exposure`, `press`, `move`, `rest`, `hid status\|type\|key\|keydown\|keyup\|hold\|move\|click\|dblclick\|mousedown\|mouseup\|drag\|scroll\|media\|release`) |
+| [`firmware/rigctl.py`](firmware/rigctl.py) | Python host CLI (`status`, `snap`, `flip`, `exposure`, `press`, `move`, `rest`, `hid status\|type\|key\|keydown\|keyup\|hold\|move\|click\|dblclick\|mousedown\|mouseup\|drag\|scroll\|media\|release\|reset`) |
 | [`hardware/v4.1b/stls/`](hardware/v4.1b/stls/) | 8 V4.1b STL parts (presser and camera mount) |
 | [`hardware/v4.1b/models/rig_scene.glb`](hardware/v4.1b/models/rig_scene.glb) | Assembled 3D scene GLB |
 | [`hardware/build_scene_glb.py`](hardware/build_scene_glb.py) | Three.js scene and hotspot metadata builder |

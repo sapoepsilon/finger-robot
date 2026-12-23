@@ -80,7 +80,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 | `--port <dev>` / `FINGER_ROBOT_PORT` | Auto-detect (`cu.usbmodem*`, `cu.wchusbserial*`, `cu.usbserial*`, `ttyACM*`, `ttyUSB*`) | Override auto-detected USB-UART device |
 | `--ble` | Auto-fallback if no serial port responds | Force BLE Nordic UART transport |
 | `--ble-name <name>` / `FINGER_ROBOT_BLE_NAME` | `finger-robot` | BLE device name |
-| `--ble-timeout <sec>` | `12.0` | BLE scan/connect timeout (s) |
+| `--ble-timeout <sec>` | `12.0` | BLE scan and connect timeout (s), each; a failed connection is retried once |
 | `--screen <WxH>` / `FINGER_ROBOT_SCREEN` | Unset (`0.0..1.0` only) | Screen `WxH` for pixel coords `> 1` (also per `hid` pointer command) |
 
 ### Camera & status
@@ -97,7 +97,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 | Command | Action |
 |---|---|
 | `press --ms <100..15000> [--us 2100] [--rest-us 550] [--yes]` | Ramp rest to press, hold `ms`, return to rest, detach (`--us`/`--rest-us` `550..2450`) |
-| `press --ms 10500 --yes` | Long hold for Startup Options / 1TR (`--yes` required `> 2000 ms`; `15000 ms` max) |
+| `press --ms 10500 --yes` | Long hold for Startup Options / 1TR; reached it with `10500` on an M3 MacBook Air and `11000` (at `--us 2100`) on a 14-inch M1 Max (`--yes` required `> 2000 ms`; `15000 ms` max) |
 | `move <us>` | Move to pulse width (`550..2450`), settle, and detach |
 | `rest` | Abort stroke (`R`), return to `550 µs`, and detach |
 
@@ -105,8 +105,9 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 
 | Command | Action |
 |---|---|
-| `hid status` | Check `usb_ready=0\|1` without blocking |
+| `hid status` | Check `usb_ready=0\|1` without blocking; when it is `0`, `suspended`, `wake` (host allows remote wakeup), and `busy` (host has not collected the last report) say why |
 | `hid type <text...>` | Type literal text (joins args with spaces; supports `\n`, `\t`, `\\`) |
+| `hid type --stdin` | Type text read from stdin, or from a hidden prompt on a terminal; never prints it and drops one trailing newline. Use this for passwords: command arguments show up in the process list and shell history |
 | `hid key <combos...>` | Tap keys or chords (`enter`, `tab`, `esc`, `left`, `right`, `up`, `down`, `backspace`, `delete`, `f1`..`f12`, `cmd+space`, `ctrl+alt+del`, `shift+tab`) |
 | `hid keydown <combo>` / `hid keyup <combo>` | Press or release a key or chord |
 | `hid hold <combo> [--ms 1000]` | Hold key or chord for `ms` (`10..15000`, default `1000`), then release |
@@ -119,6 +120,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 | `hid scroll <delta>` | Scroll relative delta (`+` up, `-` down) |
 | `hid media <name>` | Send media event (`volup\|voldown\|mute\|play\|next\|prev\|brightup\|brightdown`) |
 | `hid release` | Release all held keyboard keys and mouse buttons |
+| `hid reset` | Detach and re-attach the USB keyboard and mouse, dropping any stuck report (`ERR usb_no_host` if no host answers within `3 s`) |
 
 ## Mandatory safety gates
 
@@ -126,7 +128,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 2. Calibrate servo endpoints up from `550 µs` (`550–2450 µs`) instead of assuming `2100 µs`: start at `rest`, step with `move <us>` off-laptop, confirm Touch ID actuation and rest clearance, and use PETG `leaf_shoe` for powered presses (PLA is for unpowered fit checks only).
 3. Respect the `15 s` watchdog and `--yes` gate: holds `> 2000 ms` require `--yes`, and firmware caps holds at `15000 ms` before returning to `550 µs`. Keep `rest` ready during long holds, or lift the rig or unplug `UART` if it binds.
 4. Never stream video while moving the servo; take `snap` frames before and after `press` or `move` so camera traffic and SG90 inrush never overlap.
-5. Run `hid release` after errors or aborts to clear held modifiers (`cmd`, `shift`, `ctrl`, `opt`) or mouse buttons.
+5. Sending any key, click, or move wakes a suspended target if it allows remote wakeup, so do not use HID input to test whether a Mac is off. Run `hid release` after errors or aborts to clear held modifiers (`cmd`, `shift`, `ctrl`, `opt`) or mouse buttons.
 6. Flash `./firmware/flash.sh --no-ble` (`ENABLE_BLE=0`) in shared spaces because default BLE (`"finger-robot"`) accepts unpaired connections.
 7. Remove the rig before closing the laptop lid so you do not damage the display.
 
@@ -141,7 +143,7 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 1. Pass Safety Gate 1 and hold Touch ID for Startup Options:
    ```bash
    rig snap --out /tmp/screen.jpg      # Confirm dark screen; also confirm SSH/ping fails
-   rig press --ms 10500 --yes          # Cold hold (~10.5 s), then ramps back to 550 us
+   rig press --ms 10500 --yes          # Cold hold (~10.5 s; use 11000 on a 14-inch M1 Max), then ramps back to 550 us
    sleep 5                             # Wait for Startup Options to render
    ```
 2. Inspect Startup Options and wait for USB HID:
@@ -158,14 +160,14 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
    rig snap --out /tmp/screen.jpg      # Verify Recovery / OS boot or confirmation prompt
    ```
    If `[Startup Disk...] [macOS Recovery]` appears, verify selection with `snap`, then run `rig hid key enter` or click `macOS Recovery` and `snap` again.
-4. Authenticate 1TR Recovery (`<TARGET_USER>` / `<TARGET_PASS>`):
+4. Authenticate 1TR Recovery (`<TARGET_USER>` and its password). Pipe the password from your password manager, or run `rig hid type --stdin` in a terminal for a hidden prompt, and use `UART` for this step: BLE is unpaired and unencrypted.
    ```bash
    # On the user picker screen (enter alone may not advance):
    rig hid click left 0.48 0.44        # 1) Click <TARGET_USER> card (verify coords via snap)
    rig snap --out /tmp/screen.jpg      # 2) Confirm <TARGET_USER> is selected
    rig hid click left 0.53 0.68        # 3) Click Next button (verify coords via snap)
    rig snap --out /tmp/screen.jpg      # 4) Confirm password prompt is visible and focused
-   rig hid type "<TARGET_PASS>"        # 5) Type password without pressing enter yet
+   <secret command> | rig hid type --stdin  # 5) Type password without pressing enter yet
    rig snap --out /tmp/screen.jpg      # 6) Confirm password characters entered
    rig hid key enter                   # 7) Submit password
    rig snap --out /tmp/screen.jpg      # 8) Verify Recovery desktop / Utilities / Terminal
@@ -181,12 +183,24 @@ rig press --ms 300 --us <calibrated> # Short off-laptop test press at calibrated
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | No serial port detected (`cu.usbmodem*`, `cu.wchusbserial*`, `ttyACM*`, `ttyUSB*`) | Charge-only cable, plugged into `OTG` instead of `UART`, or `5V`/`GND` servo short | Plug a data USB-C cable into `UART` (Left port), check board power LED, unplug servo and inspect `5V`/`GND` |
-| `hid status` shows `usb_ready=0` or `ERR usb_not_ready` | Target is off, asleep with USB blocked, or in pre-xHCI early boot | Power/wake target, wait for USB enumeration, check `OTG` cable seating |
+| `hid status` shows `usb_ready=0` or `ERR usb_not_ready` | `usb_mounted=0`: no host has enumerated the board (off, pre-xHCI boot, bad cable). `suspended=1`: target asleep, off, or unplugged (the board has no VBUS sensing, so it cannot tell). `busy=1`: target stopped reading reports | Power/wake target and check `OTG` cable seating. If the target is up, run `hid reset`, then `hid status`. On `ERR usb_no_host`, replug `OTG`, or power cycle the board (both cables). If the target still doesn't see it, 5 V from `UART` may be reaching `OTG`: unplug `UART`, let the target attach, then plug `UART` back in, or use a VBUS-blocking adapter on `OTG` |
+| `BLE connection ... failed twice` although the device was found | Bluetooth adapter or stack on the controlling computer (seen on one Linux laptop at `-50 dBm`, while another connected) | Raise `--ble-timeout`, use another computer, or control over `UART` |
 | macOS shows Keyboard Setup Assistant | First HID attach for this VID/PID | Check `snap`, close with `hid key esc` or click its close button |
 | `snap` image is dark, blown out, or upside down | Auto-exposure fighting dark 1TR screen, or inverted mount | Run `exposure --aec 600 --gain 4` (or `exposure --auto` in bright rooms) and `flip` |
+| `snap` shows the keyboard and only the bottom of the screen | Camera aims too low: module leaning on its ribbon, holder not down on the `cam_base` socket floors, or too little tilt (the sockets are fixed at 5°) | See "Aim the camera" below |
 | Servo buzzes, stalls, or misses Touch ID click | Wrong `--us`, misaligned X/Y ticks, or soft PLA spring | Set mechanical baseline (`X 0` / `Y +3`), use PETG `leaf_shoe`, calibrate up from `550` with `move <us>` |
 | ESP32 resets or serial drops during `press` | Weak cable or host port current limit during SG90 inrush | Use a short rated USB-A-to-C cable, or power `UART` with a `5 V / 2 A+` wall brick + `--ble` (and optional `470 µF` cap across `5V`/`GND`) |
 | `press --ms >2000` rejected by CLI | Long-hold safety interlock | Confirm target is off (Safety Gate 1) and pass `--yes` |
+
+### Aim the camera
+
+Aim it before you need it: open the lid to its working angle, show a bright full-screen window, and `snap` after each change until all four display corners are in frame.
+
+1. Check that the camera module sits flat and parallel to the board, and that the holder is all the way down on the 5° socket floors.
+2. Center the base on the display. Move it away from the laptop to fit more of the screen.
+3. If the top is still cut off, put a firm shim under the laptop-side edge of `cam_base`. The base is 125 mm deep, so each 10 mm of shim adds about 4.6° of upward tilt. Check that the rig does not tip and that the cables do not pull on it.
+
+The printed parts have no tilt adjustment beyond the fixed 5°.
 
 ## Legacy dual-MCU rigs
 

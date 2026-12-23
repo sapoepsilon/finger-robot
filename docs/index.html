@@ -1839,7 +1839,7 @@ rig rest</pre>
         <div class="sample-grid">
           <div class="sample-item">
             <div class="sample-cmd">rig status</div>
-            <div class="sample-res">OK status fw=1.0.0 cam=1 sensor=GC0308 ... usb_hid=0 usb_mounted=0 ble=1 ble_conn=0</div>
+            <div class="sample-res">OK status fw=1.1.0 cam=1 sensor=GC0308 ... usb_hid=0 usb_mounted=0 ble=1 ble_conn=0</div>
           </div>
           <div class="sample-item">
             <div class="sample-cmd">rig snap --out /tmp/screen.jpg</div>
@@ -1847,7 +1847,7 @@ rig rest</pre>
           </div>
           <div class="sample-item">
             <div class="sample-cmd">rig hid status</div>
-            <div class="sample-res">OK usb_ready=1 usb_mounted=1 hid_ready=1</div>
+            <div class="sample-res">OK usb_ready=1 usb_mounted=1 hid_ready=1 suspended=0 wake=0 busy=0</div>
             <p class="sample-note"><code>usb_ready=0</code> is normal when the Mac is off or early in boot.</p>
           </div>
         </div>
@@ -1956,7 +1956,7 @@ rig rest</pre>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid status</code></td>
                 <td role="cell" data-label="Flags"><em>none</em></td>
-                <td role="cell" data-label="What it does">Returns <code>usb_ready=0|1</code> without blocking.</td>
+                <td role="cell" data-label="What it does">Returns <code>usb_ready=0|1</code> without blocking. When it is <code>0</code>, <code>suspended</code>, <code>wake</code>, and <code>busy</code> say why.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid status" aria-label="Copy rig hid status command">Copy</button></td>
               </tr>
               <tr role="row">
@@ -1964,6 +1964,12 @@ rig rest</pre>
                 <td role="cell" data-label="Flags"><code>&lt;text...&gt;</code></td>
                 <td role="cell" data-label="What it does">Types literal text over Boot Keyboard; handles <code>\n</code>, <code>\t</code>, and <code>\\</code>.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid type $'hello\n'" aria-label="Copy rig hid type command">Copy</button></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-label="Command"><code>hid type --stdin</code></td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Types text from stdin or a hidden prompt and never prints it. Use it for passwords, which would otherwise show in the process list.</td>
+                <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid type --stdin" aria-label="Copy rig hid type from stdin command">Copy</button></td>
               </tr>
               <tr role="row">
                 <td role="cell" data-label="Command"><code>hid key</code></td>
@@ -1994,6 +2000,12 @@ rig rest</pre>
                 <td role="cell" data-label="Flags"><em>none</em></td>
                 <td role="cell" data-label="What it does">Releases all held keys, modifiers, and mouse buttons.</td>
                 <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid release" aria-label="Copy rig hid release command">Copy</button></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-label="Command"><code>hid reset</code></td>
+                <td role="cell" data-label="Flags"><em>none</em></td>
+                <td role="cell" data-label="What it does">Detaches and re-attaches the USB keyboard and mouse, like replugging <code>OTG</code>, and drops any stuck report.</td>
+                <td role="cell" data-label="Copy"><button type="button" class="copy-mini" data-cmd="rig hid reset" aria-label="Copy rig hid reset command">Copy</button></td>
               </tr>
             </tbody>
           </table>
@@ -2152,7 +2164,7 @@ cp -R \
           </div>
           <div class="wf-step">
             <div class="wf-step-title"><span>02</span> Hold Touch ID (10.5 s)</div>
-            <p>Holds 10.5 s for Startup Options, then ramps back to <code>550 µs</code>.</p>
+            <p>Holds 10.5 s for Startup Options, then ramps back to <code>550 µs</code>. Worked on an M3 MacBook Air; a 14-inch M1 Max got there with <code>--ms 11000 --us 2100</code>.</p>
             <div class="code-box"><pre>rig press --ms 10500 --yes</pre><button type="button" class="copy-btn" aria-label="Copy step 02 cold hold command">Copy</button></div>
           </div>
           <div class="wf-step">
@@ -2179,15 +2191,15 @@ rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-
           </div>
           <div class="wf-step">
             <div class="wf-step-title"><span>06</span> Unlock and clean up</div>
-            <p>Snap after each click before typing <code>&lt;TARGET_PASS&gt;</code> so you hit the right field.</p>
+            <p>Snap after each click before typing the password so you hit the right field.</p>
             <div class="wf-sublabel">6a. Click &lt;TARGET_USER&gt; and snap</div>
             <div class="code-box"><pre>rig hid click left 0.48 0.44 &amp;&amp;
 rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 06a click user and snap command">Copy</button></div>
             <div class="wf-sublabel">6b. Click Next and snap</div>
             <div class="code-box"><pre>rig hid click left 0.53 0.68 &amp;&amp;
 rig snap --out /tmp/screen.jpg</pre><button type="button" class="copy-btn" aria-label="Copy step 06b click Next and snap command">Copy</button></div>
-            <div class="wf-sublabel">6c. Type &lt;TARGET_PASS&gt; and submit</div>
-            <div class="code-box"><pre>rig hid type "&lt;TARGET_PASS&gt;" &amp;&amp;
+            <div class="wf-sublabel">6c. Type the password at the hidden prompt and submit</div>
+            <div class="code-box"><pre>rig hid type --stdin &amp;&amp;
 rig hid key enter</pre><button type="button" class="copy-btn" aria-label="Copy step 06c type password command">Copy</button></div>
             <div class="wf-sublabel">6d. Release HID and rest servo</div>
             <div class="code-box"><pre>rig hid release &amp;&amp;
@@ -2255,7 +2267,7 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
             <tr role="row">
               <td role="cell" data-label="Symptom"><code>rig hid status</code> shows <code>usb_ready=0</code> or <code>ERR usb_not_ready</code></td>
               <td role="cell" data-label="Cause">Mac is off, asleep with USB blocked, or pre-xHCI</td>
-              <td role="cell" data-label="Fix">Boot or wake the Mac, wait for enumeration, and check <strong><code>OTG</code></strong> (right port).</td>
+              <td role="cell" data-label="Fix">Boot or wake the Mac, wait for enumeration, and check <strong><code>OTG</code></strong> (right port). If the Mac is up, run <code>rig hid reset</code>. If that answers <code>ERR usb_no_host</code>, replug <code>OTG</code> or power cycle the board. If the Mac still doesn't see it, 5 V from <code>UART</code> may be reaching <code>OTG</code>: unplug <code>UART</code>, let the Mac attach, then plug <code>UART</code> back in, or use a VBUS-blocking adapter on <code>OTG</code>.</td>
             </tr>
             <tr role="row">
               <td role="cell" data-label="Symptom">Board resets or serial drops on <code>rig press</code></td>
@@ -2283,6 +2295,17 @@ rig rest</pre><button type="button" class="copy-btn" aria-label="Copy step 06d r
               <td role="cell" data-label="Symptom">Dark or blown-out 1TR frame</td>
               <td role="cell" data-label="Cause">Auto-exposure fighting a dark boot screen or bright light</td>
               <td role="cell" data-label="Fix">Run <code class="code-wrap">rig exposure --aec 600 --gain 4</code> for dark screens, or <code class="code-wrap">rig exposure --auto</code> in lit rooms.</td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Symptom">Camera sees the keyboard and only the bottom of the screen</td>
+              <td role="cell" data-label="Cause">Camera module leaning, holder not seated, or too little tilt (<code>cam_base</code> is fixed at 5°)</td>
+              <td role="cell" data-label="Fix">
+                <ol class="fix-list">
+                  <li>Set the camera module flat against the board and push the holder down to the socket floors.</li>
+                  <li>Move the base away from the laptop.</li>
+                  <li>Shim the laptop-side edge of <code>cam_base</code>: each 10 mm adds about 4.6° of upward tilt. Check with <code>rig snap</code>.</li>
+                </ol>
+              </td>
             </tr>
             <tr role="row">
               <td role="cell" data-label="Symptom">Camera image is upside down</td>
