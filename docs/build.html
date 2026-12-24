@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build your own Finger Robot: parts, print files and assembly</title>
+  <meta name="description" content="Everything you need to build the Finger Robot V4.1b: what to buy, the 8 files to print, and how to put it together." />
+  <meta property="og:title" content="Build your own Finger Robot" />
+  <meta property="og:description" content="What to buy, the 8 files to print, and how to put it together." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sapoepsilon.github.io/finger-robot/build.html" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ccircle cx='11' cy='16' r='5' fill='%230891b2'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%23d97706'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-subtle: #f1f4f8;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #5b6b80;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --viewport-bg: #0f141b;
+      --viewport-border: #1e293b;
+      --accent: #0369a1;
+      --accent-soft: #e0f2fe;
+      --teal: #0e7490;
+      --teal-hover: #155e75;
+      --teal-soft: #ecfeff;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --orange: #c2410c;
+      --orange-soft: #fff7ed;
+      --brown: #7c3f1d;
+      --brown-soft: #fdf4ee;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --fs-1: 12px;
+      --fs-2: 13px;
+      --fs-3: 14px;
+      --fs-4: 15px;
+      --fs-5: 17px;
+      --fs-6: clamp(19px, 1vw + 15px, 21px);
+      --fs-7: clamp(26px, 3vw, 34px);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: var(--fs-4); line-height: 1.55; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    td a, p a, li a { text-decoration: underline; text-underline-offset: 2px; }
+    code, pre { font-family: var(--mono); }
+    p code, li code, td code { font-size: var(--fs-2); background: var(--surface-subtle); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .skip-link { position: fixed; top: -100px; left: 12px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px; }
+    .skip-link:focus { top: 10px; }
+    .muted { color: var(--ink-soft); font-size: var(--fs-2); font-weight: 400; }
+    .fine { color: var(--ink-soft); font-size: var(--fs-2); }
+    .nowrap { white-space: nowrap; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(247, 248, 250, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1280px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--teal), var(--amber)); box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.22); }
+    .rev-pill { font-family: var(--mono); font-size: var(--fs-1); font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--ink-muted); }
+    .nav-links { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { color: var(--ink-muted); font-size: var(--fs-2); font-weight: 500; padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+    .nav-links a:hover { background: var(--surface); color: var(--ink); text-decoration: none; }
+    .nav-ext { color: var(--ink); background: var(--surface); border: 1px solid var(--border); font-size: var(--fs-2); font-weight: 600; padding: 5px 11px; border-radius: 7px; display: inline-flex; align-items: center; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 22px 20px 56px; }
+    main:focus { outline: none; }
+    .eyebrow { font-family: var(--mono); font-size: var(--fs-1); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); margin-bottom: 4px; }
+    h1 { margin: 0 0 8px; font-size: var(--fs-7); line-height: 1.15; letter-spacing: -0.02em; }
+    .hero-sub { margin: 0; color: var(--ink-muted); max-width: 66ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: var(--fs-3); font-weight: 600; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); text-decoration: none; }
+    .btn:hover { background: var(--surface-subtle); text-decoration: none; }
+    .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-hover); }
+
+    section { margin-top: 38px; scroll-margin-top: 76px; }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .sec-head h2 { margin: 0; font-size: var(--fs-6); line-height: 1.25; letter-spacing: -0.015em; }
+    .sec-num { display: inline-block; vertical-align: middle; margin-right: 8px; font-family: var(--mono); font-size: var(--fs-1); font-weight: 700; padding: 2px 7px; border-radius: 5px; background: var(--ink); color: #fff; line-height: 1.3; }
+    .sec-note { font-size: var(--fs-2); color: var(--ink-soft); }
+    .sub { margin: 22px 0 10px; font-size: var(--fs-5); }
+    .note { margin: 12px 0 0; font-size: var(--fs-3); color: var(--ink-muted); max-width: 90ch; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin-bottom: 8px; }
+    .card-title { margin: 0; font-size: var(--fs-5); line-height: 1.3; font-weight: 700; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--ink); color: #fff; font-family: var(--mono); font-size: var(--fs-1); margin-right: 8px; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+    .step p { margin: 0 0 6px; font-size: var(--fs-3); color: var(--ink-muted); }
+    .step p:last-child { margin-bottom: 0; }
+    .badge { font-family: var(--mono); font-size: var(--fs-1); font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .badge-slate { background: var(--surface-subtle); color: var(--ink-muted); border-color: var(--border-strong); }
+    .guide-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 14px; background: var(--teal-soft); border-color: #a5f3fc; }
+    .guide-banner p { margin: 0; }
+    .danger { border: 1px solid #fecaca; background: var(--red-soft); color: #7f1d1d; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; font-size: var(--fs-3); }
+    .danger h3 { margin: 0 0 6px; font-size: var(--fs-4); }
+    .danger ul { margin: 0; padding-left: 18px; }
+    .danger li { margin-bottom: 3px; }
+    .danger code { background: #fee2e2; }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; box-shadow: var(--shadow-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: var(--fs-3); text-align: left; }
+    th { background: var(--surface-subtle); color: var(--ink-muted); font-family: var(--mono); font-size: var(--fs-1); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .buy th:nth-child(1) { width: 17%; } .buy th:nth-child(2) { width: 7%; } .buy th:nth-child(3) { width: 23%; } .buy th:nth-child(4) { width: 28%; }
+    .dl { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+
+    .code-box { display: flex; flex-direction: column-reverse; gap: 6px; background: #0f172a; color: #f8fafc; border-radius: var(--radius-sm); padding: 8px 12px 11px; font-size: var(--fs-2); line-height: 1.5; margin-top: 8px; }
+    .code-box pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .copy-btn { align-self: flex-end; border: 1px solid rgba(148, 163, 184, 0.35); background: #1e293b; color: #f1f5f9; font-family: var(--mono); font-size: var(--fs-1); font-weight: 600; padding: 3px 9px; border-radius: 5px; cursor: pointer; }
+    .copy-btn:focus-visible { outline-color: #38bdf8; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+    .grid-2 > * { min-width: 0; }
+    .card ol { margin: 0; padding-left: 20px; font-size: var(--fs-3); color: var(--ink-muted); }
+    .card ol li { margin-bottom: 6px; }
+
+    footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; font-size: var(--fs-2); color: var(--ink-soft); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+
+    @media (max-width: 720px) {
+      section { scroll-margin-top: 120px; }
+      .topbar-inner { padding: 8px 14px; flex-wrap: wrap; gap: 6px 12px; }
+      .nav-links { order: 3; flex: 1 0 100%; padding-top: 6px; border-top: 1px solid var(--border); }
+      .nav-links a, .nav-ext, .copy-btn, .footer-links a, .dl { min-height: 44px; display: inline-flex; align-items: center; }
+      .container { padding: 14px 14px 40px; }
+      .hero-actions .btn, .guide-banner .btn { width: 100%; }
+      .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+      .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+      .table-wrap tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+      .table-wrap tr:last-child { border-bottom: none; }
+      .table-wrap td { padding: 4px 0; border: none; }
+      .table-wrap td:not(:first-child)::before { content: attr(data-label); display: block; font-family: var(--mono); font-size: var(--fs-1); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+      .print tr { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2px 14px; }
+      .print td:first-child { grid-column: 1 / -1; }
+      .print td:last-child::before { display: none; }
+      .print td:last-child { grid-column: 1 / -1; }
+      .print td:nth-child(2) { order: 1; } .print td:nth-child(3) { order: 2; } .print td:nth-child(5) { order: 3; } .print td:nth-child(4) { order: 4; } .print td:last-child { order: 5; }
+      .buy td a { display: inline-block; padding: 6px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-dot" aria-hidden="true"></span><span>Finger Robot</span><span class="rev-pill">V4.1b</span></div>
+      <nav class="nav-links" aria-label="Page sections and guides">
+        <a href="#buy">1. Buy</a>
+        <a href="#print">2. Print</a>
+        <a href="#assemble">3. Put it together</a>
+        <a href="#test">4. Flash and test</a>
+        <a href="./assemble.html">3D assembly</a>
+        <a href="./index.html">Use guide</a>
+      </nav>
+      <a class="nav-ext" href="https://github.com/sapoepsilon/finger-robot" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    <div class="eyebrow">Buy · Print · Build</div>
+    <h1>Build your own finger robot</h1>
+    <p class="hero-sub">A small robot that watches a laptop’s screen, presses its Touch ID or power button, and acts as its USB keyboard and mouse. You need a few cheap parts, a 3D printer, a small Phillips screwdriver and side cutters.</p>
+    <p class="note">The button presser is shaped for a <strong>14-inch MacBook Pro</strong>. It won’t line up on other laptops without changes. The fit was checked in CAD, so dry-fit each part before you tighten anything.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="./downloads/finger-robot-v4.1b-stls.zip" download>Download all 8 print files (zip, 112 KB)</a>
+      <a class="btn" href="./assemble.html">Open the 3D assembly guide</a>
+    </div>
+
+    <section id="buy">
+      <div class="sec-head"><h2><span class="sec-num">01</span> Buy the parts</h2><span class="sec-note">No affiliate links. US prices seen on 23 December 2026; they will change.</span></div>
+      <div class="table-wrap buy">
+        <table role="table" aria-label="Parts to buy">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Item</th><th role="columnheader" scope="col">Qty</th><th role="columnheader" scope="col">Get exactly this</th><th role="columnheader" scope="col">Why it matters</th><th role="columnheader" scope="col">Where to buy</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>Freenove ESP32-S3-WROOM CAM</strong></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Get exactly this">Model <code>FNK0085</code>, 8 MB flash, with camera and header pins attached</td>
+              <td role="cell" data-label="Why it matters">It runs everything: camera, servo and USB keyboard/mouse. The flash script is set for 8 MB, and the holder is shaped for this board.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://store.freenove.com/products/fnk0085" target="_blank" rel="noopener">Freenove store</a> ($19.99)<br><a href="https://www.amazon.com/dp/B0BMQ8F7FN" target="_blank" rel="noopener">Amazon, 8 MB kit</a> ($19.95)</td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>SG90 micro servo</strong></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Get exactly this">9 g size, with the white single-arm horn, its center screw and a 3-wire lead</td>
+              <td role="cell" data-label="Why it matters">It presses the button. Other “9 g” servos can differ in body size or horn shape.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://andymark.com/products/micro-servo-sg90" target="_blank" rel="noopener">AndyMark, single</a> ($4 on sale)<br><a href="https://www.amazon.com/dp/B07MLR1498" target="_blank" rel="noopener">Amazon, 4-pack</a> ($7.98)</td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>M2.2 × 8 mm screws</strong></td>
+              <td role="cell" data-label="Qty">2</td>
+              <td role="cell" data-label="Get exactly this">Self-tapping, pointed, Phillips</td>
+              <td role="cell" data-label="Why it matters">They hold the servo in the carriage. Longer ones can hit other parts.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://www.amazon.com/dp/B07BNM73Z6" target="_blank" rel="noopener">Amazon, 100-pack</a> ($7.19)<br><span class="fine">These have a washer head about 5 mm wide. It clears the carriage in our CAD check; keep the servo lead out from under it.</span></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>M2 × 8 mm screws</strong></td>
+              <td role="cell" data-label="Qty">2</td>
+              <td role="cell" data-label="Get exactly this">Self-tapping, pan head wider than 2.4 mm and narrower than 4.6 mm</td>
+              <td role="cell" data-label="Why it matters">They lock the sliding joints. A bigger head won’t fit the recess; a smaller one pulls through the slot.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://www.elecrow.com/m2-screw-8mm.html" target="_blank" rel="noopener">Elecrow, 200-pack</a> ($2 + shipping)<br><a href="https://www.amazon.com/dp/B01KXTUGRY" target="_blank" rel="noopener">Amazon, 100-pack</a> ($9.89)<br><span class="fine">Head width isn’t confirmed for either. Measure one first.</span></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>Nylon zip ties</strong></td>
+              <td role="cell" data-label="Qty">6</td>
+              <td role="cell" data-label="Get exactly this">2.5 mm wide, 150 mm long, up to 1.2 mm thick</td>
+              <td role="cell" data-label="Why it matters">They hold the cam, servo lead, board holder and cables. One has to be 150 mm; the same size works for the rest.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://www.amazon.com/dp/B08CV3J3GZ" target="_blank" rel="noopener">Amazon, 80-pack</a> ($15.39)<br><span class="fine">Any 2.5 × 150 mm tie works, so try a hardware store.</span></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>Jumper wires, male to female</strong></td>
+              <td role="cell" data-label="Qty">3</td>
+              <td role="cell" data-label="Get exactly this">500 mm (50 cm) long, single 2.54 mm pins</td>
+              <td role="cell" data-label="Why it matters">They run from the servo to the board. Common 20 cm wires are too short. A 3-pin servo extension won’t work, because the three board pins aren’t side by side.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://www.amazon.com/dp/B07GD3KDG9" target="_blank" rel="noopener">Amazon, 50 cm assorted kit</a> ($13.99)<br><span class="fine">Use three from the male-to-female strip.</span></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>USB-C data cable, control side</strong></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Get exactly this">Carries data; plug body no bigger than 12.35 × 6.5 mm. USB-A to USB-C shown</td>
+              <td role="cell" data-label="Why it matters">Powers the board and carries commands. A charge-only cable won’t work, and a chunky plug won’t fit the holder. If your computer only has USB-C, get two of the cable below.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://www.amazon.com/dp/B085SBKFJR" target="_blank" rel="noopener">Amazon Basics A-to-C, 3 ft</a> ($4.88)</td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>USB-C data cable, target side</strong></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Get exactly this">USB-C to USB-C, data, same plug limit</td>
+              <td role="cell" data-label="Why it matters">Connects to the laptop being controlled, as its keyboard and mouse.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://www.amazon.com/dp/B0GR8MCFGZ" target="_blank" rel="noopener">Amazon Basics C-to-C, 3 ft</a> ($7.99)</td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>PLA filament</strong></td>
+              <td role="cell" data-label="Qty">about 111&nbsp;g</td>
+              <td role="cell" data-label="Get exactly this">Any standard 1.75 mm PLA</td>
+              <td role="cell" data-label="Why it matters">For seven of the eight parts.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://us.store.bambulab.com/products/pla-basic-filament" target="_blank" rel="noopener">Bambu Lab PLA Basic</a></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>PETG filament</strong></td>
+              <td role="cell" data-label="Qty">about 5&nbsp;g</td>
+              <td role="cell" data-label="Get exactly this">Any standard 1.75 mm PETG</td>
+              <td role="cell" data-label="Why it matters">For <code>leaf_shoe</code> only. PLA slowly bends under the press load.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://us.store.bambulab.com/products/petg-basic" target="_blank" rel="noopener">Bambu Lab PETG Basic</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="sub">Optional</h3>
+      <div class="table-wrap buy">
+        <table role="table" aria-label="Optional parts">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Item</th><th role="columnheader" scope="col">Qty</th><th role="columnheader" scope="col">Get exactly this</th><th role="columnheader" scope="col">Why it matters</th><th role="columnheader" scope="col">Where to buy</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>Capacitor</strong></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Get exactly this">470 µF, 10 V or higher, electrolytic</td>
+              <td role="cell" data-label="Why it matters">Helps if the board resets when the servo moves. The striped leg goes to <code>GND</code>.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://www.amazon.com/dp/B07SD617YC" target="_blank" rel="noopener">Amazon, 16 V 10-pack</a> ($5.99)</td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="Item"><strong>USB wall brick</strong></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Get exactly this">5 V, 2 A or more, USB-A</td>
+              <td role="cell" data-label="Why it matters">Needed only if you control the robot over Bluetooth, or your computer’s port is too weak.</td>
+              <td role="cell" data-label="Where to buy"><a href="https://www.amazon.com/dp/B0DQD8JHDV" target="_blank" rel="noopener">Amazon, 5 V / 2 A 2-pack</a> ($8.59)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>Zip tie count:</strong> the parts list in the 3D guide says 5, but its steps use 6: servo lead, cam, left tunnel, two USB cables and right ear.</p>
+      <p class="note"><strong>USB plug size:</strong> 12.35 × 6.5 mm is also the largest plug body the USB-C standard allows, so a certified cable should fit. The listings don’t give plug sizes, so measure yours.</p>
+    </section>
+
+    <section id="print">
+      <div class="sec-head"><h2><span class="sec-num">02</span> Print the files</h2><a class="btn" href="./downloads/finger-robot-v4.1b-stls.zip" download>Download all (zip, 112 KB)</a></div>
+      <div class="table-wrap print">
+        <table role="table" aria-label="Print files">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File</th><th role="columnheader" scope="col">Qty</th><th role="columnheader" scope="col">Material</th><th role="columnheader" scope="col">Strength</th><th role="columnheader" scope="col">Size (mm)</th><th role="columnheader" scope="col">Download</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td role="cell" data-label="File"><strong><code>stand.stl</code></strong><br><span class="muted">Base that sits around the laptop’s rear-right foot</span></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Material"><span class="badge badge-slate">PLA</span></td>
+              <td role="cell" data-label="Strength">4 walls, 100% infill</td>
+              <td role="cell" data-label="Size (mm)"><span class="nowrap">83.5 × 70.0 × 20.1</span></td>
+              <td role="cell" data-label="Download"><a class="dl" href="./downloads/stls/stand.stl" download="stand.stl" aria-label="Download stand.stl">Download <span class="muted">81 KB</span></a></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="File"><strong><code>slider.stl</code></strong><br><span class="muted">Small block that joins the stand and carriage</span></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Material"><span class="badge badge-slate">PLA</span></td>
+              <td role="cell" data-label="Strength">4 walls, 100% infill</td>
+              <td role="cell" data-label="Size (mm)"><span class="nowrap">35.8 × 20.0 × 11.3</span></td>
+              <td role="cell" data-label="Download"><a class="dl" href="./downloads/stls/slider.stl" download="slider.stl" aria-label="Download slider.stl">Download <span class="muted">56 KB</span></a></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="File"><strong><code>carriage.stl</code></strong><br><span class="muted">Bracket that holds the servo</span></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Material"><span class="badge badge-slate">PLA</span></td>
+              <td role="cell" data-label="Strength">4 walls, 100% infill</td>
+              <td role="cell" data-label="Size (mm)"><span class="nowrap">58.5 × 73.5 × 19.5</span></td>
+              <td role="cell" data-label="Download"><a class="dl" href="./downloads/stls/carriage.stl" download="carriage.stl" aria-label="Download carriage.stl">Download <span class="muted">102 KB</span></a></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="File"><strong><code>horn_cam.stl</code></strong><br><span class="muted">Wheel that straps to the servo horn</span></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Material"><span class="badge badge-slate">PLA</span></td>
+              <td role="cell" data-label="Strength">4 walls, 100% infill</td>
+              <td role="cell" data-label="Size (mm)"><span class="nowrap">16.2 × 26.6 × 9.8</span></td>
+              <td role="cell" data-label="Download"><a class="dl" href="./downloads/stls/horn_cam.stl" download="horn_cam.stl" aria-label="Download horn_cam.stl">Download <span class="muted">188 KB</span></a></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="File"><strong><code>leaf_shoe.stl</code></strong><br><span class="muted">Springy arm that touches the button</span></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Material"><span class="badge badge-amber">PETG only</span></td>
+              <td role="cell" data-label="Strength">4 walls, 100% infill</td>
+              <td role="cell" data-label="Size (mm)"><span class="nowrap">19.8 × 65.2 × 13.5</span></td>
+              <td role="cell" data-label="Download"><a class="dl" href="./downloads/stls/leaf_shoe.stl" download="leaf_shoe.stl" aria-label="Download leaf_shoe.stl">Download <span class="muted">46 KB</span></a></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="File"><strong><code>cam_base.stl</code></strong><br><span class="muted">Desk stand for the camera board</span></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Material"><span class="badge badge-slate">PLA</span></td>
+              <td role="cell" data-label="Strength">3 walls, 35% gyroid infill</td>
+              <td role="cell" data-label="Size (mm)"><span class="nowrap">125.0 × 100.0 × 66.4</span></td>
+              <td role="cell" data-label="Download"><a class="dl" href="./downloads/stls/cam_base.stl" download="cam_base.stl" aria-label="Download cam_base.stl">Download <span class="muted">20 KB</span></a></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="File"><strong><code>freenove_holder_v4b.stl</code></strong><br><span class="muted">Frame that holds the board</span></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Material"><span class="badge badge-slate">PLA</span></td>
+              <td role="cell" data-label="Strength">4 walls, 100% infill</td>
+              <td role="cell" data-label="Size (mm)"><span class="nowrap">49.0 × 77.0 × 8.4</span></td>
+              <td role="cell" data-label="Download"><a class="dl" href="./downloads/stls/freenove_holder_v4b.stl" download="freenove_holder_v4b.stl" aria-label="Download freenove_holder_v4b.stl">Download <span class="muted">31 KB</span></a></td>
+            </tr>
+            <tr role="row">
+              <td role="cell" data-label="File"><strong><code>usb_keeper_v4b.stl</code></strong><br><span class="muted">Clip that locks the board in the frame</span></td>
+              <td role="cell" data-label="Qty">1</td>
+              <td role="cell" data-label="Material"><span class="badge badge-slate">PLA</span></td>
+              <td role="cell" data-label="Strength">4 walls, 100% infill</td>
+              <td role="cell" data-label="Size (mm)"><span class="nowrap">38.0 × 11.6 × 6.6</span></td>
+              <td role="cell" data-label="Download"><a class="dl" href="./downloads/stls/usb_keeper_v4b.stl" download="usb_keeper_v4b.stl" aria-label="Download usb_keeper_v4b.stl">Download <span class="muted">7 KB</span></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Settings for every part</h3></div>
+          <ol>
+            <li>Print each file as it loads. All 8 already sit flat, so don’t rotate them.</li>
+            <li>Turn supports <strong>off</strong> and brim <strong>on</strong>.</li>
+            <li>Use a 0.6 mm nozzle and 0.30 mm layers.</li>
+            <li>Import in millimeters at 100% scale.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Temperatures and time</h3><span class="badge badge-slate">Slicer estimates</span></div>
+          <ol>
+            <li><strong>PLA:</strong> 220 °C nozzle, 55 °C bed. Seven parts, about 111 g and 3 hours.</li>
+            <li><strong>PETG:</strong> 255 °C nozzle, 70 °C bed. One part, about 5 g and 18 minutes.</li>
+            <li>These come from a Bambu Lab P2S with a textured plate. Use your own filament’s settings if they differ.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="assemble">
+      <div class="sec-head"><h2><span class="sec-num">03</span> Put it together</h2></div>
+      <div class="danger" role="note">
+        <h3>Safety first</h3>
+        <ul>
+          <li>Unplug <strong>both</strong> USB-C cables before you touch any wiring.</li>
+          <li>The red servo wire goes to <code>5V</code>, <strong>never</strong> <code>3V3</code>.</li>
+          <li>Calibrate the servo <strong>off the laptop</strong> first.</li>
+          <li>Before connecting two powered computers, check that <code>5V</code> doesn’t feed back between the board’s two USB ports. If it does, put a VBUS-blocking (data-only) adapter on the <code>OTG</code> port.</li>
+          <li>Take the robot off before you close the lid.</li>
+        </ul>
+      </div>
+      <div class="card guide-banner">
+        <p><strong>Follow along in 3D.</strong> Each step is animated, and you can turn the model around.</p>
+        <a class="btn btn-primary" href="./assemble.html">Open the 3D assembly guide</a>
+      </div>
+      <ol class="steps">
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">1</span>Flash the board and home the servo</h3><span class="muted ref">Do this first</span></div>
+          <p>Before you build anything, wire the servo to the board as in step 9 with USB unplugged. Then <a href="#test">flash the firmware</a> and run <code>rig rest</code>.</p>
+          <p>This parks the servo at its rest position, so the cam goes on at the right angle. Then unplug USB and take the wires off again.</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">2</span>Sort the parts</h3><span class="muted ref">3D guide, step 1</span></div>
+          <p>Lay out the 8 prints, 4 screws, 6 zip ties, servo, board and cables.</p>
+          <p>Check that <code>leaf_shoe</code> is the PETG one.</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">3</span>Mount the servo</h3><span class="muted ref">3D guide, step 2</span></div>
+          <p>Push the SG90 up into <code>carriage</code> with its shaft pointing left.</p>
+          <p>Drive in the two M2.2 × 8 mm screws until snug, then zip-tie the servo lead under the rear tab.</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">4</span>Fit the cam</h3><span class="muted ref">3D guide, step 3</span></div>
+          <p>Seat the white horn in <code>horn_cam</code> and strap it with a zip tie, lock head on the flat back.</p>
+          <p>Press it on with the horn straight up and the lobe toward the screen, then add the center screw. Don’t turn the servo by hand.</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">5</span>Add the spring arm</h3><span class="muted ref">3D guide, step 4</span></div>
+          <p>Slide <code>leaf_shoe</code> into <code>carriage</code> from left to right, pad down, until it stops.</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">6</span>Join the presser</h3><span class="muted ref">3D guide, step 5</span></div>
+          <p>Slide <code>slider</code> onto <code>stand</code>, then <code>carriage</code> onto <code>slider</code>.</p>
+          <p>Line up <code>X = 0</code> and <code>Y = +3</code>, then tighten the Y screw first and the X screw second (both M2 × 8 mm).</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">7</span>Seat the board</h3><span class="muted ref">3D guide, step 6</span></div>
+          <p>With USB unplugged, slide the board under the hooks of <code>freenove_holder_v4b</code>.</p>
+          <p>Clip <code>usb_keeper_v4b</code> across the USB end from the pin side.</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">8</span>Mount it on the camera base</h3><span class="muted ref">3D guide, step 7</span></div>
+          <p>Slide the holder down into <code>cam_base</code> and pull the 150 mm tie tight through the left tunnel.</p>
+          <p>Zip-tie both USB-C cables to the rear saddles and the servo lead to the right ear. Leave the far ends of the USB cables unplugged.</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">9</span>Wire the servo</h3><span class="muted ref">3D guide, step 8</span></div>
+          <p>Hold the pins toward you with USB-C at the bottom.</p>
+          <p><strong>Brown</strong> → <code>GND</code> (bottom-left). <strong>Red</strong> → <code>5V</code> (bottom-right, never <code>3V3</code>). <strong>Orange</strong> → <code>GPIO 14</code> (one above <code>5V</code>).</p>
+        </li>
+        <li class="card step">
+          <div class="card-head"><h3 class="card-title"><span class="step-num">10</span>Test, then place it on the laptop</h3><span class="muted ref">3D guide, step 9</span></div>
+          <p>Do the off-laptop test below first.</p>
+          <p>Then set the presser on the rear-right corner with the roof grooves crossing over Touch ID, and put the camera in front of the screen.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="test">
+      <div class="sec-head"><h2><span class="sec-num">04</span> Flash and test</h2><span class="sec-note">Full setup is in the <a href="./index.html#quickstart">use guide</a>.</span></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Flash the board</h3></div>
+          <ol>
+            <li>Install <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a> and <a href="https://arduino.github.io/arduino-cli/" target="_blank" rel="noopener">arduino-cli</a>.</li>
+            <li>Plug your computer into <code>UART</code>. That’s the left USB-C port with the pins facing you.</li>
+            <li>Run:</li>
+          </ol>
+          <div class="code-box"><pre>arduino-cli core install esp32:esp32
+git clone https://github.com/sapoepsilon/finger-robot.git
+cd finger-robot
+./firmware/flash.sh</pre><button type="button" class="copy-btn" aria-label="Copy flash commands">Copy</button></div>
+          <p class="note">In a shared space, use <code>./firmware/flash.sh --no-ble</code>. Bluetooth is on by default and needs no pairing.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Test off the laptop</h3></div>
+          <ol>
+            <li>Set up the <code>rig</code> command from the <a href="./index.html#quickstart">use guide</a>.</li>
+            <li>With the presser off the laptop, run:</li>
+          </ol>
+          <div class="code-box"><pre>rig status
+rig snap --out /tmp/screen.jpg
+rig rest
+rig move 900
+rig move 1400
+rig rest</pre><button type="button" class="copy-btn" aria-label="Copy test commands">Copy</button></div>
+          <p class="note">Raise the <code>move</code> number in small steps until the arm travels far enough to click, and stop if it buzzes or binds. Then mount it and try <code>rig press --ms 300 --us &lt;your number&gt;</code>. Something wrong? See <a href="./index.html#troubleshooting">troubleshooting</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Finger Robot V4.1b · MIT License</div>
+      <div class="footer-links">
+        <a href="./index.html">Use guide</a>
+        <a href="./assemble.html">3D assembly</a>
+        <a href="https://github.com/sapoepsilon/finger-robot" target="_blank" rel="noopener">GitHub repo</a>
+        <a href="https://github.com/sapoepsilon/finger-robot/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+      </div>
+    </footer>
+  </main>
+  <script>
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        let label = 'Copied';
+        try { await navigator.clipboard.writeText(btn.parentElement.querySelector('pre').textContent.trim()); }
+        catch (_) { label = 'Copy failed'; }
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+      });
+    });
+  </script>
+</body>
+</html>
